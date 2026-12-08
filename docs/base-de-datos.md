@@ -98,3 +98,18 @@ Todas fijan `search_path = ''`, la medida de seguridad recomendada para `securit
 
 **Nota:** no se pueden crear usuarios desde Authentication → Add user, porque no envía
 el `nombre` y el trigger cancela el alta. Es el comportamiento esperado.
+
+### Rutas GPX
+**Qué:** el archivo GPX original se guarda en un bucket privado de Storage (`gpx`), en una
+carpeta por usuario, y la tabla `rutas` guarda los datos calculados (distancia, desnivel,
+duración) y los puntos en `jsonb`. Cada usuario solo ve, sube y borra sus rutas, tanto en la
+tabla como en Storage.
+
+**Por qué:** guardar los puntos evita descargar y procesar el archivo cada vez que se muestra
+el mapa. La política de inserción obliga a que la fila apunte a un archivo de la carpeta del
+propio usuario. El baneo no afecta a las rutas porque son datos personales, no contenido de
+la comunidad.
+
+**Descartado:** columna `geometry` de PostGIS en la v1 (se añadirá en la v2 para calcular el
+territorio a partir de estos puntos); guardar solo el archivo (habría que procesarlo en cada
+visita).

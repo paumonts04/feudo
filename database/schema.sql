@@ -298,3 +298,61 @@ $$;
 -- 11. Primer administrador (ejecutar a mano tras registrarse)
 -- ---------------------------------------------------------
 -- update public.perfiles set rol = 'ADMIN' where nombre = 'NOMBRE_DEL_USUARIO';
+
+-- ---------------------------------------------------------
+-- 12. Rutas (GPX procesados en el cliente)
+--     archivo: ruta en Storage "<usuario_id>/<nombre>.gpx".
+--     puntos: [[lat, lon, ele], ...]. Solo lo propio; el baneo no afecta.
+-- ---------------------------------------------------------
+create table public.rutas (
+  id bigint generated always as identity primary key,
+  usuario_id uuid not null default auth.uid() references public.perfiles(id) on delete cascade,
+  nombre text not null check (char_length(nombre) between 1 and 100),
+  archivo text not null unique,
+  fecha_subida timestamptz not null default now(),
+  fecha_inicio timestamptz,
+  distancia_m double precision not null check (distancia_m >= 0),
+  desnivel_m double precision check (desnivel_m >= 0),
+  duracion_s integer check (duracion_s >= 0),
+  puntos jsonb not null
+);
+
+create index rutas_usuario_fecha_idx on public.rutas (usuario_id, fecha_subida desc);
+
+alter table public.rutas enable row level security;
+
+create policy "Ver tus propias rutas"
+on public.rutas for select to authenticated
+using (usuario_id = auth.uid());
+
+-- La fila debe apuntar a un archivo de la carpeta del propio usuario.
+create policy "Guardar rutas propias en tu carpeta"
+on public.rutas for insert to authenticated
+with check (
+  usuario_id = auth.uid()
+  and split_part(archivo, '/', 1) = auth.uid()::text
+);
+
+create policy "Borrar tus propias rutas"
+on public.rutas for delete to authenticated
+using (usuario_id = auth.uid());
+
+
+-- ---------------------------------------------------------
+-- 13. Storage: bucket privado gpx (máximo 5 MB por archivo)
+--     Cada usuario solo accede a su carpeta "<usuario_id>/".
+-- ---------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('gpx', 'gpx', false, 5242880);
+
+create policy "Subir GPX a tu carpeta"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Leer tus GPX"
+on storage.objects for select to authenticated
+using (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Borrar tus GPX"
+on storage.objects for delete to authenticated
+using (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);

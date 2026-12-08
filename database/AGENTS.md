@@ -24,6 +24,9 @@ Lee primero el `AGENTS.md` de la raíz.
   Sin `nombre` válido, el alta en Auth se cancela.
 - `posts`, `comentarios`: con `oculto` para la moderación (se oculta, nunca se borra).
 - `me_gusta`: `unique (post_id, usuario_id)`.
+- `rutas`: datos calculados de un GPX (`distancia_m`, `desnivel_m`, `duracion_s`,
+  `fecha_inicio`) y `puntos` en `jsonb` como `[[lat, lon, ele], ...]`. `archivo` (único) es
+  la ruta en Storage: `"<usuario_id>/<nombre>.gpx"`.
 - Ids: `uuid` en `perfiles` (el de Auth); `bigint generated always as identity` en el resto.
 - `usuario_id` tiene `default auth.uid()`.
 
@@ -34,6 +37,15 @@ Lee primero el `AGENTS.md` de la raíz.
 | `posts` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | — |
 | `comentarios` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | — |
 | `me_gusta` | autenticados | propio y no baneado | propio y no baneado |
+| `rutas` | solo las propias | propia y con `archivo` en tu carpeta | solo las propias |
+
+En `rutas` el baneo no se comprueba: son datos personales, no contenido de la comunidad.
+
+## Storage
+- Bucket **privado** `gpx` (máximo 5 MB por archivo), con una carpeta por usuario
+  (`<usuario_id>/`).
+- Políticas en `storage.objects`: cada usuario solo sube, lee y borra archivos de su propia
+  carpeta (`(storage.foldername(name))[1] = auth.uid()::text`).
 
 ## Funciones
 - Auxiliares: `rol_actual()`, `esta_baneado()` (sin sesión devuelve `true`).
