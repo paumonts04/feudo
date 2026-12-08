@@ -85,8 +85,10 @@ del Drive del equipo), con ID `T01`, `T02`... Puedes citar el ID en el commit.
 - ✅ Cliente base: Vite, `supabase-js`, `react-router-dom`, `src/lib/supabaseClient.js`.
 - ✅ Autenticación completa: registro, login, cierre de sesión, rutas públicas y protegidas,
   y contexto con la sesión y el perfil del usuario mediante `useAuth()`.
-- ⏳ Siguiente: foro (layout y barra de navegación, posts, comentarios y me gusta).
-- ⏳ Después: moderación y panel de administración.
+- ✅ Foro: layout con barra de navegación, ruta de admin por rol, posts, comentarios,
+  me gusta y moderación de posts y comentarios.
+- ⏳ Siguiente: panel de administración (listar usuarios, banear y desbanear, cambiar rol).
+- ⏳ Después: mapa con subida de archivos GPX guardados en Supabase.
 - ⏳ Primer ADMIN: se asigna a mano en el SQL Editor tras registrarse (ver `database/AGENTS.md`).
 
 ## Cómo arrancar

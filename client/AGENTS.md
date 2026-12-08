@@ -60,7 +60,8 @@ La interfaz debe avisarles y ocultar esos botones.
 |---|---|
 | DataBaseManager | `src/lib/supabaseClient.js` |
 | LoginManager | `supabase.auth` |
-| UserManager / ForumManager | Módulos JS con las consultas y llamadas `rpc` |
+| ForumManager | `src/services/forumManager.js` |
+| UserManager | Módulo JS con las consultas y llamadas `rpc` de usuarios |
 | MainPage, Forum, AdminPanel | Componentes/páginas de React |
 
 ## Convenciones
