@@ -26,7 +26,9 @@ export function Layout() {
           </NavLink>
           <NavLink to="/mapa">Mapa</NavLink>
           {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
-          {perfil?.rol === 'ADMIN' && <NavLink to="/admin">Admin</NavLink>}
+          {(perfil?.rol === 'MODERADOR' || perfil?.rol === 'ADMIN') && (
+            <NavLink to="/admin">Usuarios</NavLink>
+          )}
 
           <div className="usuario">
             {perfil && <span>{perfil.nombre}</span>}

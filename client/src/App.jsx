@@ -24,8 +24,8 @@ function App() {
           <Route path="/" element={<Foro />} />
           <Route path="/mapa" element={<Mapa />} />
 
-          {/* Solo para el rol ADMIN */}
-          <Route element={<RutaAdmin />}>
+          {/* Panel de usuarios: solo MODERADOR y ADMIN */}
+          <Route element={<RutaAdmin roles={['MODERADOR', 'ADMIN']} />}>
             <Route path="/admin" element={<Admin />} />
           </Route>
         </Route>

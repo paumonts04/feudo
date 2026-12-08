@@ -38,7 +38,9 @@ Lee primero el `AGENTS.md` de la raíz.
 ## Funciones
 - Auxiliares: `rol_actual()`, `esta_baneado()` (sin sesión devuelve `true`).
 - Moderación (MODERADOR, ADMIN): `cambiar_visibilidad_post`, `cambiar_visibilidad_comentario`.
-- Administración (ADMIN; no sobre uno mismo): `cambiar_baneo`, `cambiar_rol`.
+- `cambiar_baneo`: MODERADOR (solo sobre usuarios con rol `USUARIO`) y ADMIN (sobre
+  cualquiera menos sí mismo).
+- `cambiar_rol`: solo ADMIN, nunca sobre sí mismo.
 
 ## Primer administrador
 Tras registrarse desde la web, se ejecuta en el SQL Editor (que no está sujeto a RLS):

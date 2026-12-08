@@ -139,3 +139,15 @@ función es la única vía para cambiar `oculto`. Mostrar el botón solo a moder
 experiencia de usuario: la función comprueba el rol por su cuenta.
 
 **Descartado:** update directo desde el cliente.
+
+### Panel de administración
+**Qué:** moderadores y administradores acceden al panel de usuarios (`/admin`, protegida con
+`RutaAdmin`). El moderador solo puede banear y desbanear a usuarios con rol `USUARIO`; el
+administrador puede banear a cualquiera menos a sí mismo y es el único que cambia roles. Se
+usan las funciones SQL `cambiar_baneo` y `cambiar_rol` (`src/services/userManager.js`,
+clase UserManager del diagrama).
+
+**Por qué:** `perfiles` no tiene política de UPDATE, así que las funciones son la única vía
+para cambiar rol y baneo, y son ellas las que aplican todas estas reglas: quién llama, sobre
+qué rol y que nadie se modifique a sí mismo. Que la interfaz oculte o desactive controles
+solo lo hace evidente.

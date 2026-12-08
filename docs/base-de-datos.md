@@ -79,7 +79,9 @@ recursión infinita.
 ### Funciones de moderación y administración
 **Qué:**
 - `cambiar_visibilidad_post` y `cambiar_visibilidad_comentario`: MODERADOR y ADMIN.
-- `cambiar_baneo` y `cambiar_rol`: solo ADMIN, y nunca sobre sí mismo.
+- `cambiar_baneo`: MODERADOR, solo sobre usuarios con rol `USUARIO`; y ADMIN, sobre
+  cualquiera menos sí mismo.
+- `cambiar_rol`: solo ADMIN, y nunca sobre sí mismo.
 
 Se llaman desde React con `supabase.rpc()` y lanzan un error si no hay permiso.
 

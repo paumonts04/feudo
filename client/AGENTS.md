@@ -46,7 +46,7 @@ por diseño. Usa estas funciones:
 ```js
 supabase.rpc('cambiar_visibilidad_post', { p_post_id, p_oculto })              // MODERADOR, ADMIN
 supabase.rpc('cambiar_visibilidad_comentario', { p_comentario_id, p_oculto })  // MODERADOR, ADMIN
-supabase.rpc('cambiar_baneo', { p_usuario_id, p_baneado })                     // ADMIN
+supabase.rpc('cambiar_baneo', { p_usuario_id, p_baneado })                     // MODERADOR (solo a USUARIO), ADMIN
 supabase.rpc('cambiar_rol', { p_usuario_id, p_rol })                           // ADMIN
 ```
 Si quien llama no tiene permiso, la función lanza un error: muéstralo al usuario.
@@ -61,7 +61,7 @@ La interfaz debe avisarles y ocultar esos botones.
 | DataBaseManager | `src/lib/supabaseClient.js` |
 | LoginManager | `supabase.auth` |
 | ForumManager | `src/services/forumManager.js` |
-| UserManager | Módulo JS con las consultas y llamadas `rpc` de usuarios |
+| UserManager | `src/services/userManager.js` |
 | MainPage, Forum, AdminPanel | Componentes/páginas de React |
 
 ## Convenciones
