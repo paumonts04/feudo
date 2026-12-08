@@ -151,3 +151,14 @@ clase UserManager del diagrama).
 para cambiar rol y baneo, y son ellas las que aplican todas estas reglas: quién llama, sobre
 qué rol y que nadie se modifique a sí mismo. Que la interfaz oculte o desactive controles
 solo lo hace evidente.
+
+### Mapa y lectura de GPX
+**Qué:** el mapa usa Leaflet (`react-leaflet`) con teselas de OpenStreetMap. El GPX se lee en
+el navegador con `DOMParser` (`src/services/gpx.js`), que extrae los puntos y calcula la
+distancia (fórmula de Haversine), el desnivel positivo y la duración.
+
+**Por qué:** Leaflet y OpenStreetMap son gratuitos y no necesitan clave de API. Un GPX es un
+XML, así que el navegador puede leerlo sin dependencias adicionales.
+
+**Descartado:** Google Maps y Mapbox (requieren clave de API y cuenta de facturación);
+librerías de parseo de GPX (innecesarias para extraer puntos de un XML).

@@ -1,0 +1,36 @@
+import { useEffect } from 'react'
+import { CircleMarker, MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
+
+// Ajusta la vista del mapa a la ruta cada vez que cambian los puntos.
+function AjustarVista({ posiciones }) {
+  const map = useMap()
+  useEffect(() => {
+    if (posiciones.length > 0) map.fitBounds(posiciones, { padding: [20, 20] })
+  }, [map, posiciones])
+  return null
+}
+
+// Mapa con una ruta: línea del recorrido, inicio en verde y fin en rojo.
+// Se usan CircleMarker en vez de Marker para evitar los iconos por defecto de
+// Leaflet, cuyas imágenes no se resuelven bien al empaquetar con Vite.
+export function MapaRuta({ puntos }) {
+  // Leaflet solo necesita [lat, lon].
+  const posiciones = puntos.map(([lat, lon]) => [lat, lon])
+  const inicio = posiciones[0]
+  const fin = posiciones[posiciones.length - 1]
+
+  return (
+    <MapContainer bounds={posiciones} style={{ height: '400px' }}>
+      {/* La atribución de OpenStreetMap es obligatoria por su licencia */}
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      />
+      <Polyline positions={posiciones} />
+      <CircleMarker center={inicio} radius={7} pathOptions={{ color: 'green' }} />
+      <CircleMarker center={fin} radius={7} pathOptions={{ color: 'red' }} />
+      <AjustarVista posiciones={posiciones} />
+    </MapContainer>
+  )
+}
