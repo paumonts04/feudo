@@ -1,37 +1,161 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MapaRuta } from '../components/MapaRuta'
+import { useAuth } from '../context/useAuth'
 import { calcularEstadisticas, leerGpx } from '../services/gpx'
+import { borrarRuta, guardarRuta, listarRutas, obtenerPuntos } from '../services/rutaManager'
+
+// Mismo límite que el CHECK de la tabla rutas.
+const MAX_NOMBRE = 100
+
+// Formateo común para la ruta mostrada y para la lista.
+function formatearKm(metros) {
+  return `${(metros / 1000).toFixed(2)} km`
+}
+
+function formatearDesnivel(metros) {
+  return metros === null ? '—' : `${Math.round(metros)} m`
+}
 
 // Duración en segundos como h:mm:ss.
 function formatearDuracion(segundos) {
+  if (segundos === null) return '—'
   const h = Math.floor(segundos / 3600)
   const m = Math.floor((segundos % 3600) / 60)
   const s = segundos % 60
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-// Página del mapa: muestra un GPX elegido por el usuario (todavía no se guarda).
+// Línea de datos de una ruta: distancia, desnivel y duración.
+function DatosRuta({ distanciaM, desnivelM, duracionS }) {
+  return (
+    <>
+      Distancia: {formatearKm(distanciaM)} · Desnivel: {formatearDesnivel(desnivelM)} ·
+      Duración: {formatearDuracion(duracionS)}
+    </>
+  )
+}
+
+// Página del mapa: leer un GPX, guardarlo y gestionar las rutas guardadas.
 export function Mapa() {
-  const [ruta, setRuta] = useState(null)
-  const [error, setError] = useState('')
+  const { sesion } = useAuth()
+
+  // Ruta que se ve en el mapa: { nombre, puntos, distanciaM, desnivelM, duracionS }.
+  const [rutaMostrada, setRutaMostrada] = useState(null)
+  // GPX leído pero sin guardar: { archivo (File), datos }.
+  const [pendiente, setPendiente] = useState(null)
+  const [nombre, setNombre] = useState('')
+  const [errorArchivo, setErrorArchivo] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const [errorGuardar, setErrorGuardar] = useState('')
+  const [mensaje, setMensaje] = useState('')
+
+  // Lista de rutas guardadas (sin puntos).
+  const [rutas, setRutas] = useState([])
+  const [cargandoRutas, setCargandoRutas] = useState(true)
+  const [errorRutas, setErrorRutas] = useState('')
+  // Ruta con una acción en curso (ver o borrar) y error de esas acciones.
+  const [rutaOcupada, setRutaOcupada] = useState(null)
+  const [errorAccion, setErrorAccion] = useState('')
+
+  useEffect(() => {
+    // Evita actualizar el estado si la página se desmonta antes de la respuesta.
+    let ignorar = false
+
+    listarRutas().then(({ data, error }) => {
+      if (ignorar) return
+      if (error) setErrorRutas(`No se han podido cargar tus rutas: ${error.message}`)
+      else setRutas(data)
+      setCargandoRutas(false)
+    })
+
+    return () => {
+      ignorar = true
+    }
+  }, [])
 
   async function alElegirArchivo(evento) {
     const archivo = evento.target.files[0]
-    setError('')
-    setRuta(null)
+    setErrorArchivo('')
+    setErrorGuardar('')
+    setMensaje('')
+    setPendiente(null)
+    setRutaMostrada(null)
     if (!archivo) return
 
     try {
       const gpx = leerGpx(await archivo.text())
-      setRuta({
+      const datos = {
         ...gpx,
         // Sin <name>, se usa el nombre del archivo sin la extensión.
-        nombre: gpx.nombre ?? archivo.name.replace(/\.gpx$/i, ''),
+        nombre: (gpx.nombre ?? archivo.name.replace(/\.gpx$/i, '')).slice(0, MAX_NOMBRE),
         ...calcularEstadisticas(gpx.puntos),
-      })
+      }
+      setPendiente({ archivo, datos })
+      setNombre(datos.nombre)
+      setRutaMostrada(datos)
     } catch (e) {
-      setError(`No se ha podido leer el GPX: ${e.message}`)
+      setErrorArchivo(`No se ha podido leer el GPX: ${e.message}`)
     }
+  }
+
+  const nombreValido = nombre.trim().length >= 1 && nombre.trim().length <= MAX_NOMBRE
+
+  async function guardar(evento) {
+    evento.preventDefault()
+    if (!pendiente || !nombreValido || guardando) return
+
+    setErrorGuardar('')
+    setMensaje('')
+    setGuardando(true)
+    const datos = { ...pendiente.datos, nombre: nombre.trim() }
+    const { data, error } = await guardarRuta(sesion.user.id, pendiente.archivo, datos)
+    setGuardando(false)
+
+    if (error) {
+      setErrorGuardar(`No se ha podido guardar la ruta: ${error.message}`)
+      return
+    }
+
+    // Ya guardada: se quita el formulario para no guardarla dos veces.
+    setPendiente(null)
+    setRutaMostrada(datos)
+    setRutas((lista) => [data, ...lista])
+    setMensaje('Ruta guardada')
+  }
+
+  // Carga los puntos de una ruta guardada y la muestra en el mapa.
+  async function ver(ruta) {
+    setErrorAccion('')
+    setMensaje('')
+    setRutaOcupada(ruta.id)
+    const { data, error } = await obtenerPuntos(ruta.id)
+    setRutaOcupada(null)
+
+    if (error) {
+      setErrorAccion(`No se ha podido cargar la ruta: ${error.message}`)
+      return
+    }
+    setPendiente(null)
+    setRutaMostrada({
+      nombre: ruta.nombre,
+      puntos: data,
+      distanciaM: ruta.distancia_m,
+      desnivelM: ruta.desnivel_m,
+      duracionS: ruta.duracion_s,
+    })
+  }
+
+  async function borrar(ruta) {
+    if (!window.confirm(`¿Borrar la ruta "${ruta.nombre}"?`)) return
+
+    setErrorAccion('')
+    setMensaje('')
+    setRutaOcupada(ruta.id)
+    const { error, filaBorrada } = await borrarRuta(ruta)
+    setRutaOcupada(null)
+
+    if (filaBorrada) setRutas((lista) => lista.filter((r) => r.id !== ruta.id))
+    if (error) setErrorAccion(error.message)
   }
 
   return (
@@ -40,22 +164,72 @@ export function Mapa() {
       <label htmlFor="archivo-gpx">Archivo GPX</label>{' '}
       <input id="archivo-gpx" type="file" accept=".gpx" onChange={alElegirArchivo} />
 
-      {error && <p role="alert">{error}</p>}
-      {!ruta && !error && (
-        <p>Elige un archivo GPX de una carrera para ver su recorrido en el mapa.</p>
+      {errorArchivo && <p role="alert">{errorArchivo}</p>}
+      {!rutaMostrada && !errorArchivo && (
+        <p>Elige un archivo GPX de una carrera para ver su recorrido en el mapa, o abre una de tus rutas.</p>
       )}
 
-      {ruta && (
+      {pendiente && (
+        <form onSubmit={guardar}>
+          <label htmlFor="nombre-ruta">Nombre de la ruta</label>{' '}
+          <input
+            id="nombre-ruta"
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            maxLength={MAX_NOMBRE}
+            required
+          />{' '}
+          <button type="submit" disabled={!nombreValido || guardando}>
+            {guardando ? 'Guardando...' : 'Guardar ruta'}
+          </button>
+          {errorGuardar && <p role="alert">{errorGuardar}</p>}
+        </form>
+      )}
+      {mensaje && <p role="status">{mensaje}</p>}
+
+      {rutaMostrada && (
         <>
-          <h3>{ruta.nombre}</h3>
+          <h3>{rutaMostrada.nombre}</h3>
           <p>
-            Distancia: {(ruta.distanciaM / 1000).toFixed(2)} km · Desnivel:{' '}
-            {ruta.desnivelM === null ? '—' : `${Math.round(ruta.desnivelM)} m`} ·
-            Duración: {ruta.duracionS === null ? '—' : formatearDuracion(ruta.duracionS)}
+            <DatosRuta {...rutaMostrada} />
           </p>
-          <MapaRuta puntos={ruta.puntos} />
+          <MapaRuta puntos={rutaMostrada.puntos} />
         </>
       )}
+
+      <h3>Mis rutas</h3>
+      {cargandoRutas && <p>Cargando rutas...</p>}
+      {errorRutas && <p role="alert">{errorRutas}</p>}
+      {errorAccion && <p role="alert">{errorAccion}</p>}
+      {!cargandoRutas && !errorRutas && rutas.length === 0 && (
+        <p>Todavía no has guardado rutas</p>
+      )}
+
+      {rutas.map((ruta) => (
+        <article key={ruta.id} className="tarjeta">
+          <p>
+            <strong>{ruta.nombre}</strong>{' '}
+            {/* Fecha de la carrera si el GPX la tiene; si no, la de subida */}
+            <time dateTime={ruta.fecha_inicio ?? ruta.fecha_subida}>
+              {new Date(ruta.fecha_inicio ?? ruta.fecha_subida).toLocaleString('es-ES')}
+            </time>
+          </p>
+          <p>
+            <DatosRuta
+              distanciaM={ruta.distancia_m}
+              desnivelM={ruta.desnivel_m}
+              duracionS={ruta.duracion_s}
+            />
+          </p>
+          <button type="button" onClick={() => ver(ruta)} disabled={rutaOcupada === ruta.id}>
+            Ver
+          </button>{' '}
+          <button type="button" onClick={() => borrar(ruta)} disabled={rutaOcupada === ruta.id}>
+            Borrar
+          </button>
+        </article>
+      ))}
     </>
   )
 }

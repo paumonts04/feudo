@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -6,7 +6,11 @@ import 'leaflet/dist/leaflet.css'
 function AjustarVista({ posiciones }) {
   const map = useMap()
   useEffect(() => {
-    if (posiciones.length > 0) map.fitBounds(posiciones, { padding: [20, 20] })
+    if (posiciones.length === 0) return
+    // Recalcula el tamaño real del contenedor antes de encuadrar: si Leaflet
+    // usa un tamaño antiguo, la ruta puede quedar cortada.
+    map.invalidateSize()
+    map.fitBounds(posiciones, { padding: [20, 20] })
   }, [map, posiciones])
   return null
 }
@@ -15,13 +19,13 @@ function AjustarVista({ posiciones }) {
 // Se usan CircleMarker en vez de Marker para evitar los iconos por defecto de
 // Leaflet, cuyas imágenes no se resuelven bien al empaquetar con Vite.
 export function MapaRuta({ puntos }) {
-  // Leaflet solo necesita [lat, lon].
-  const posiciones = puntos.map(([lat, lon]) => [lat, lon])
+  // Leaflet solo necesita [lat, lon]. useMemo evita reencuadrar en cada render.
+  const posiciones = useMemo(() => puntos.map(([lat, lon]) => [lat, lon]), [puntos])
   const inicio = posiciones[0]
   const fin = posiciones[posiciones.length - 1]
 
   return (
-    <MapContainer bounds={posiciones} style={{ height: '400px' }}>
+    <MapContainer bounds={posiciones} boundsOptions={{ padding: [20, 20] }} style={{ height: '400px' }}>
       {/* La atribución de OpenStreetMap es obligatoria por su licencia */}
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

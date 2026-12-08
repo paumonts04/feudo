@@ -162,3 +162,16 @@ XML, así que el navegador puede leerlo sin dependencias adicionales.
 
 **Descartado:** Google Maps y Mapbox (requieren clave de API y cuenta de facturación);
 librerías de parseo de GPX (innecesarias para extraer puntos de un XML).
+
+### Guardar rutas
+**Qué:** al guardar, el GPX se sube a Storage con un nombre aleatorio en la carpeta del
+usuario y después se inserta la fila en `rutas` con los datos calculados y los puntos
+(`src/services/rutaManager.js`). La lista de rutas no incluye los puntos, que se cargan al
+abrir una ruta.
+
+**Por qué:** Storage y la tabla no comparten transacción, así que si la fila falla se borra
+el archivo subido para no dejar archivos huérfanos. No descargar los puntos en la lista evita
+transferir miles de coordenadas innecesarias.
+
+**Descartado:** guardar la ruta sin el archivo original (se perdería el GPX para recalcularlo
+en la v2).
