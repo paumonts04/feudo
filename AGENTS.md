@@ -23,6 +23,7 @@ y queda documentada en `docs/` (índice en `docs/README.md`).
   - Si dos usuarios conquistan la misma zona, se la queda el último.
   - Reconquistar una zona propia no suma otra vez al ranking.
   - Rutas que se cruzan a sí mismas: pendiente de decidir.
+  - Columna `geometry` (PostGIS) en `rutas` para calcular el territorio.
 
 ## Arquitectura (decisiones cerradas, no cambiarlas)
 - **Frontend:** React + Vite, en JavaScript (no TypeScript), en la carpeta `client/`.
@@ -87,8 +88,10 @@ del Drive del equipo), con ID `T01`, `T02`... Puedes citar el ID en el commit.
   y contexto con la sesión y el perfil del usuario mediante `useAuth()`.
 - ✅ Foro: layout con barra de navegación, ruta de admin por rol, posts, comentarios,
   me gusta y moderación de posts y comentarios.
-- ⏳ Siguiente: panel de administración (listar usuarios, banear y desbanear, cambiar rol).
-- ⏳ Después: mapa con subida de archivos GPX guardados en Supabase.
+- ✅ Panel de usuarios: MODERADOR banea a `USUARIO`; ADMIN banea a cualquiera y cambia roles.
+- ✅ Mapa: subida de GPX, cálculo de distancia, desnivel y duración, guardado en Storage y
+  en la tabla `rutas`, lista y borrado de rutas propias.
+- ⏳ Siguiente: estilos y repaso final para la entrega de la v1.
 - ⏳ Primer ADMIN: se asigna a mano en el SQL Editor tras registrarse (ver `database/AGENTS.md`).
 
 ## Cómo arrancar
