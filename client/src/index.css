@@ -2,3 +2,35 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
+/* Barra de navegación en fila */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.barra .titulo {
+  font-weight: bold;
+}
+
+/* El usuario y el botón de cerrar sesión, a la derecha */
+.barra .usuario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+/* NavLink añade la clase "active" al enlace de la página actual */
+.barra a.active {
+  font-weight: bold;
+}
+
+/* Contenido centrado con ancho máximo */
+.contenido {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}

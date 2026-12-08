@@ -1,30 +1,39 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { RutaAdmin } from './components/RutaAdmin'
 import { RutaInvitado } from './components/RutaInvitado'
 import { RutaProtegida } from './components/RutaProtegida'
-import { Inicio } from './pages/Inicio'
+import { Admin } from './pages/Admin'
+import { Foro } from './pages/Foro'
 import { Login } from './pages/Login'
+import { Mapa } from './pages/Mapa'
 import { Registro } from './pages/Registro'
 
 function App() {
   return (
-    <main>
-      <h1>Feudo</h1>
-      <Routes>
-        {/* Solo sin sesión: login y registro */}
-        <Route element={<RutaInvitado />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/registro" element={<Registro />} />
-        </Route>
+    <Routes>
+      {/* Solo sin sesión: login y registro (fuera del Layout) */}
+      <Route element={<RutaInvitado />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
+      </Route>
 
-        {/* Solo con sesión */}
-        <Route element={<RutaProtegida />}>
-          <Route path="/" element={<Inicio />} />
-        </Route>
+      {/* Solo con sesión: todas comparten la barra de navegación */}
+      <Route element={<RutaProtegida />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Foro />} />
+          <Route path="/mapa" element={<Mapa />} />
 
-        {/* Cualquier otra URL vuelve al inicio */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </main>
+          {/* Solo para el rol ADMIN */}
+          <Route element={<RutaAdmin />}>
+            <Route path="/admin" element={<Admin />} />
+          </Route>
+        </Route>
+      </Route>
+
+      {/* Cualquier otra URL vuelve al inicio */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 

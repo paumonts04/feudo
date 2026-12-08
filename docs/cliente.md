@@ -98,3 +98,12 @@ usuario.
 muestra: los permisos reales los comprueba la base de datos con RLS y funciones SQL.
 
 **Descartado:** leer el rol de `user_metadata` o del JWT.
+
+### Layout común y rutas por rol
+**Qué:** las pantallas con sesión comparten un `Layout` con la barra de navegación (enlaces,
+usuario, cierre de sesión y aviso de baneo). La ruta `/admin` usa `RutaAdmin`, que solo deja
+pasar al rol `ADMIN`.
+
+**Por qué:** la navegación y el cierre de sesión se definen una sola vez. Ocultar el panel de
+admin es solo experiencia de usuario: las funciones SQL de administración comprueban el rol
+por su cuenta.
