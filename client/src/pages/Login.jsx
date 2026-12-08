@@ -30,35 +30,40 @@ export function Login() {
   }
 
   return (
-    <>
-      <h2>Login</h2>
-      <form onSubmit={manejarEnvio}>
-        <label>
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Contraseña
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
-      <Link to="/registro">¿No tienes cuenta? Regístrate</Link>
-    </>
+    <div className="auth">
+      <div className="tarjeta auth-tarjeta">
+        <h1 className="auth-titulo">Feudo</h1>
+        <h2>Inicia sesión</h2>
+        <form className="formulario" onSubmit={manejarEnvio}>
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Contraseña
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" className="boton boton-ancho" disabled={enviando}>
+            {enviando ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+        <p className="auth-cambio">
+          <Link to="/registro">¿No tienes cuenta? Regístrate</Link>
+        </p>
+      </div>
+    </div>
   )
 }

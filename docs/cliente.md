@@ -176,3 +176,13 @@ transferir miles de coordenadas innecesarias.
 
 **Descartado:** guardar la ruta sin el archivo original (se perdería el GPX para recalcularlo
 en la v2).
+
+### Estilos con CSS propio
+**Qué:** los estilos están en `src/index.css`, con variables CSS para colores, espacios y
+bordes, y clases reutilizables para botones, formularios, tarjetas, avisos y tablas.
+
+**Por qué:** la aplicación es pequeña y CSS propio no añade dependencias; las variables
+permiten cambiar la identidad visual desde un único sitio.
+
+**Descartado:** Tailwind CSS y Bootstrap (dependencias y configuración innecesarias para el
+tamaño de la v1).

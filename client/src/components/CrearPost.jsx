@@ -36,7 +36,7 @@ export function CrearPost({ onPublicado }) {
   }
 
   return (
-    <form onSubmit={publicar}>
+    <form className="tarjeta formulario" onSubmit={publicar}>
       <label htmlFor="nuevo-post">Nueva publicación</label>
       <textarea
         id="nuevo-post"
@@ -45,10 +45,10 @@ export function CrearPost({ onPublicado }) {
         maxLength={MAX_CARACTERES}
         rows={4}
       />
-      <p>
+      <p className="contador">
         {contenido.length}/{MAX_CARACTERES}
       </p>
-      <button type="submit" disabled={vacio || enviando}>
+      <button type="submit" className="boton" disabled={vacio || enviando}>
         {enviando ? 'Publicando...' : 'Publicar'}
       </button>
       {error && <p role="alert">{error}</p>}

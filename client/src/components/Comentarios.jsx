@@ -90,7 +90,12 @@ export function Comentarios({ postId, totalInicial }) {
 
   return (
     <section className="comentarios">
-      <button type="button" onClick={alternar} aria-expanded={abierto}>
+      <button
+        type="button"
+        className="boton boton-secundario boton-pequeno"
+        onClick={alternar}
+        aria-expanded={abierto}
+      >
         {abierto ? 'Ocultar comentarios' : `Ver comentarios (${total})`}
       </button>
 
@@ -102,9 +107,9 @@ export function Comentarios({ postId, totalInicial }) {
 
           {comentarios?.map((comentario) => (
             <div key={comentario.id} className="comentario">
-              <p>
+              <p className="tarjeta-cabecera">
                 <strong>{comentario.autor?.nombre ?? 'Usuario desconocido'}</strong>{' '}
-                <time dateTime={comentario.fecha}>
+                <time className="fecha" dateTime={comentario.fecha}>
                   {new Date(comentario.fecha).toLocaleString('es-ES')}
                 </time>{' '}
                 {/* Solo lo ven moderadores y admins */}
@@ -120,7 +125,7 @@ export function Comentarios({ postId, totalInicial }) {
 
           {/* Solo experiencia de usuario: RLS ya impide comentar a los baneados */}
           {perfil && !perfil.baneado && (
-            <form onSubmit={comentar}>
+            <form className="formulario" onSubmit={comentar}>
               <label htmlFor={idCampo}>Nuevo comentario</label>
               <textarea
                 id={idCampo}
@@ -129,10 +134,10 @@ export function Comentarios({ postId, totalInicial }) {
                 maxLength={MAX_CARACTERES}
                 rows={2}
               />
-              <p>
+              <p className="contador">
                 {texto.length}/{MAX_CARACTERES}
               </p>
-              <button type="submit" disabled={vacio || enviando}>
+              <button type="submit" className="boton" disabled={vacio || enviando}>
                 {enviando ? 'Comentando...' : 'Comentar'}
               </button>
               {errorEnvio && <p role="alert">{errorEnvio}</p>}

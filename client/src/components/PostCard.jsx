@@ -17,9 +17,9 @@ export function PostCard({ post }) {
 
   return (
     <article className="tarjeta">
-      <p>
+      <p className="tarjeta-cabecera">
         <strong>{post.autor?.nombre ?? 'Usuario desconocido'}</strong>{' '}
-        <time dateTime={post.fecha}>
+        <time className="fecha" dateTime={post.fecha}>
           {new Date(post.fecha).toLocaleString('es-ES')}
         </time>{' '}
         {/* Solo lo ven moderadores y admins: RLS no devuelve los ocultos al resto */}
@@ -27,8 +27,10 @@ export function PostCard({ post }) {
       </p>
       <p className="contenido-post">{post.contenido}</p>
 
-      <BotonMeGusta postId={post.id} meGustaIniciales={post.me_gusta} />
-      <BotonModeracion oculto={oculto} onCambiar={moderar} />
+      <div className="tarjeta-acciones">
+        <BotonMeGusta postId={post.id} meGustaIniciales={post.me_gusta} />
+        <BotonModeracion oculto={oculto} onCambiar={moderar} />
+      </div>
       {/* comentarios(count) llega como [{ count: N }] */}
       <Comentarios postId={post.id} totalInicial={post.comentarios?.[0]?.count} />
     </article>

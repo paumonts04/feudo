@@ -22,7 +22,12 @@ export function BotonModeracion({ oculto, onCambiar }) {
 
   return (
     <>
-      <button type="button" onClick={cambiar} disabled={enviando}>
+      <button
+        type="button"
+        className="boton boton-secundario boton-pequeno"
+        onClick={cambiar}
+        disabled={enviando}
+      >
         {oculto ? 'Mostrar' : 'Ocultar'}
       </button>
       {error && <p role="alert">{error}</p>}

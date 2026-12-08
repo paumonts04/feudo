@@ -45,6 +45,7 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
     <>
       <button
         type="button"
+        className="boton-me-gusta"
         onClick={alternar}
         // Solo experiencia de usuario: RLS ya lo impide a los baneados.
         disabled={enviando || !usuarioId || perfil?.baneado}

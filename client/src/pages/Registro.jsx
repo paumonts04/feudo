@@ -57,54 +57,64 @@ export function Registro() {
 
   if (pendienteConfirmar) {
     return (
-      <>
-        <h2>Registro</h2>
-        <p>Te hemos enviado un correo para confirmar la cuenta</p>
-        <Link to="/login">Ir a iniciar sesión</Link>
-      </>
+      <div className="auth">
+        <div className="tarjeta auth-tarjeta">
+          <h1 className="auth-titulo">Feudo</h1>
+          <h2>Registro</h2>
+          <p className="aviso-exito">Te hemos enviado un correo para confirmar la cuenta</p>
+          <p className="auth-cambio">
+            <Link to="/login">Ir a iniciar sesión</Link>
+          </p>
+        </div>
+      </div>
     )
   }
 
   return (
-    <>
-      <h2>Registro</h2>
-      <form onSubmit={manejarEnvio}>
-        <label>
-          Nombre de usuario
-          <input
-            type="text"
-            autoComplete="username"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Contraseña
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
-        </button>
-      </form>
-      <Link to="/login">¿Ya tienes cuenta? Inicia sesión</Link>
-    </>
+    <div className="auth">
+      <div className="tarjeta auth-tarjeta">
+        <h1 className="auth-titulo">Feudo</h1>
+        <h2>Crea tu cuenta</h2>
+        <form className="formulario" onSubmit={manejarEnvio}>
+          <label>
+            Nombre de usuario
+            <input
+              type="text"
+              autoComplete="username"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Contraseña
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" className="boton boton-ancho" disabled={enviando}>
+            {enviando ? 'Creando cuenta...' : 'Crear cuenta'}
+          </button>
+        </form>
+        <p className="auth-cambio">
+          <Link to="/login">¿Ya tienes cuenta? Inicia sesión</Link>
+        </p>
+      </div>
+    </div>
   )
 }

@@ -29,8 +29,9 @@ function formatearDuracion(segundos) {
 function DatosRuta({ distanciaM, desnivelM, duracionS }) {
   return (
     <>
-      Distancia: {formatearKm(distanciaM)} · Desnivel: {formatearDesnivel(desnivelM)} ·
-      Duración: {formatearDuracion(duracionS)}
+      <span className="chip">Distancia: {formatearKm(distanciaM)}</span>
+      <span className="chip">Desnivel: {formatearDesnivel(desnivelM)}</span>
+      <span className="chip">Duración: {formatearDuracion(duracionS)}</span>
     </>
   )
 }
@@ -174,10 +175,12 @@ export function Mapa() {
   }
 
   return (
-    <>
+    <div className="pagina-mapa">
       <h2>Mapa</h2>
-      <label htmlFor="archivo-gpx">Archivo GPX</label>{' '}
-      <input id="archivo-gpx" type="file" accept=".gpx" onChange={alElegirArchivo} />
+      <div className="formulario">
+        <label htmlFor="archivo-gpx">Archivo GPX</label>
+        <input id="archivo-gpx" type="file" accept=".gpx" onChange={alElegirArchivo} />
+      </div>
 
       {errorArchivo && <p role="alert">{errorArchivo}</p>}
       {!rutaMostrada && !errorArchivo && (
@@ -185,8 +188,8 @@ export function Mapa() {
       )}
 
       {pendiente && (
-        <form onSubmit={guardar}>
-          <label htmlFor="nombre-ruta">Nombre de la ruta</label>{' '}
+        <form className="tarjeta formulario" onSubmit={guardar}>
+          <label htmlFor="nombre-ruta">Nombre de la ruta</label>
           <input
             id="nombre-ruta"
             type="text"
@@ -194,26 +197,26 @@ export function Mapa() {
             onChange={(e) => setNombre(e.target.value)}
             maxLength={MAX_NOMBRE}
             required
-          />{' '}
-          <button type="submit" disabled={!nombreValido || guardando}>
+          />
+          <button type="submit" className="boton" disabled={!nombreValido || guardando}>
             {guardando ? 'Guardando...' : 'Guardar ruta'}
           </button>
           {errorGuardar && <p role="alert">{errorGuardar}</p>}
         </form>
       )}
-      {mensaje && <p role="status">{mensaje}</p>}
+      {mensaje && <p role="status" className="aviso-exito">{mensaje}</p>}
 
       {rutaMostrada && (
         <>
           <h3>{rutaMostrada.nombre}</h3>
-          <p>
+          <div className="chips">
             <DatosRuta {...rutaMostrada} />
-          </p>
-          <p>
-            {rutaMostrada.guardada
-              ? formatearTerritorio(rutaMostrada.areaM2)
-              : 'El territorio se calcula al guardar la ruta'}
-          </p>
+            <span className="chip">
+              {rutaMostrada.guardada
+                ? formatearTerritorio(rutaMostrada.areaM2)
+                : 'El territorio se calcula al guardar la ruta'}
+            </span>
+          </div>
           <MapaRuta
             puntos={rutaMostrada.puntos}
             territorio={rutaMostrada.guardada && rutaMostrada.areaM2 !== null}
@@ -231,29 +234,41 @@ export function Mapa() {
 
       {rutas.map((ruta) => (
         <article key={ruta.id} className="tarjeta">
-          <p>
+          <p className="tarjeta-cabecera">
             <strong>{ruta.nombre}</strong>{' '}
             {/* Fecha de la carrera si el GPX la tiene; si no, la de subida */}
-            <time dateTime={ruta.fecha_inicio ?? ruta.fecha_subida}>
+            <time className="fecha" dateTime={ruta.fecha_inicio ?? ruta.fecha_subida}>
               {new Date(ruta.fecha_inicio ?? ruta.fecha_subida).toLocaleString('es-ES')}
             </time>
           </p>
-          <p>
+          <div className="chips">
             <DatosRuta
               distanciaM={ruta.distancia_m}
               desnivelM={ruta.desnivel_m}
               duracionS={ruta.duracion_s}
             />
-          </p>
-          <p>{formatearTerritorio(ruta.area_m2)}</p>
-          <button type="button" onClick={() => ver(ruta)} disabled={rutaOcupada === ruta.id}>
-            Ver
-          </button>{' '}
-          <button type="button" onClick={() => borrar(ruta)} disabled={rutaOcupada === ruta.id}>
-            Borrar
-          </button>
+            <span className="chip">{formatearTerritorio(ruta.area_m2)}</span>
+          </div>
+          <div className="tarjeta-acciones">
+            <button
+              type="button"
+              className="boton boton-secundario boton-pequeno"
+              onClick={() => ver(ruta)}
+              disabled={rutaOcupada === ruta.id}
+            >
+              Ver
+            </button>
+            <button
+              type="button"
+              className="boton boton-peligro boton-pequeno"
+              onClick={() => borrar(ruta)}
+              disabled={rutaOcupada === ruta.id}
+            >
+              Borrar
+            </button>
+          </div>
         </article>
       ))}
-    </>
+    </div>
   )
 }

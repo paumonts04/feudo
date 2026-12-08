@@ -33,7 +33,12 @@ export function MapaRuta({ puntos, territorio = false }) {
   const fin = posiciones[posiciones.length - 1]
 
   return (
-    <MapContainer bounds={posiciones} boundsOptions={{ padding: [20, 20] }} style={{ height: '400px' }}>
+    <MapContainer
+      className="mapa"
+      bounds={posiciones}
+      boundsOptions={{ padding: [20, 20] }}
+      style={{ height: '400px' }}
+    >
       {/* La atribución de OpenStreetMap es obligatoria por su licencia */}
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

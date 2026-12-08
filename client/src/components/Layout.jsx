@@ -17,22 +17,24 @@ export function Layout() {
 
   return (
     <>
-      <header>
+      <header className="cabecera">
         <nav className="barra">
           <span className="titulo">Feudo</span>
-          {/* "end" evita que "/" quede activo en todas las rutas */}
-          <NavLink to="/" end>
-            Foro
-          </NavLink>
-          <NavLink to="/mapa">Mapa</NavLink>
-          {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
-          {(perfil?.rol === 'MODERADOR' || perfil?.rol === 'ADMIN') && (
-            <NavLink to="/admin">Usuarios</NavLink>
-          )}
+          <div className="barra-enlaces">
+            {/* "end" evita que "/" quede activo en todas las rutas */}
+            <NavLink to="/" end>
+              Foro
+            </NavLink>
+            <NavLink to="/mapa">Mapa</NavLink>
+            {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
+            {(perfil?.rol === 'MODERADOR' || perfil?.rol === 'ADMIN') && (
+              <NavLink to="/admin">Usuarios</NavLink>
+            )}
+          </div>
 
           <div className="usuario">
-            {perfil && <span>{perfil.nombre}</span>}
-            <button type="button" onClick={cerrarSesion}>
+            {perfil && <span className="usuario-nombre">{perfil.nombre}</span>}
+            <button type="button" className="boton boton-secundario" onClick={cerrarSesion}>
               Cerrar sesión
             </button>
           </div>
@@ -41,7 +43,7 @@ export function Layout() {
       </header>
 
       {perfil?.baneado && (
-        <p role="alert">
+        <p role="alert" className="aviso-baneo">
           Tu cuenta está suspendida: puedes leer, pero no publicar, comentar ni
           dar me gusta.
         </p>

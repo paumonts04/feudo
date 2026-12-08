@@ -45,27 +45,30 @@ export function Admin() {
       )}
 
       {usuarios.length > 0 && (
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Registro</th>
-              <th>Rol</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usuarios.map((usuario) => (
-              <FilaUsuario
-                key={usuario.id}
-                usuario={usuario}
-                esPropio={usuario.id === sesion?.user.id}
-                esAdmin={perfil?.rol === 'ADMIN'}
-                onActualizado={actualizarUsuario}
-              />
-            ))}
-          </tbody>
-        </table>
+        // El contenedor permite scroll horizontal en pantallas estrechas.
+        <div className="tabla-contenedor">
+          <table className="tabla">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Registro</th>
+                <th>Rol</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.map((usuario) => (
+                <FilaUsuario
+                  key={usuario.id}
+                  usuario={usuario}
+                  esPropio={usuario.id === sesion?.user.id}
+                  esAdmin={perfil?.rol === 'ADMIN'}
+                  onActualizado={actualizarUsuario}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )
@@ -133,7 +136,12 @@ function FilaUsuario({ usuario, esPropio, esAdmin, onActualizado }) {
       <td>
         {usuario.baneado ? 'Baneado' : 'Activo'}{' '}
         {puedeBanear && (
-          <button type="button" onClick={alternarBaneo} disabled={desactivado}>
+          <button
+            type="button"
+            className={`boton boton-pequeno ${usuario.baneado ? 'boton-secundario' : 'boton-peligro'}`}
+            onClick={alternarBaneo}
+            disabled={desactivado}
+          >
             {usuario.baneado ? 'Desbanear' : 'Banear'}
           </button>
         )}
