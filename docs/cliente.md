@@ -118,3 +118,13 @@ El autor no se envía al publicar: lo asigna la base de datos con `auth.uid()`, 
 publicar a usuarios baneados.
 
 **Descartado:** consultar el autor de cada post por separado (una petición por post).
+
+### Me gusta y comentarios
+**Qué:** la consulta de posts incluye los `usuario_id` de sus me gusta y el número de
+comentarios; los comentarios se cargan al abrirlos.
+
+**Por qué:** contador y estado del me gusta salen de una sola consulta, y no se descargan los
+comentarios de todos los posts. Quitar un me gusta solo borra el propio porque lo restringe
+RLS, y la base de datos impide duplicados con `unique (post_id, usuario_id)`.
+
+**Descartado:** cargar todos los comentarios con los posts (datos innecesarios).

@@ -54,3 +54,15 @@ body {
   padding: 0.1rem 0.4rem;
   font-size: 0.85em;
 }
+
+/* Comentarios de un post, con sangría */
+.comentarios {
+  margin-top: 0.75rem;
+}
+
+.comentario {
+  margin-left: 1rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid #ddd;
+  margin-bottom: 0.75rem;
+}

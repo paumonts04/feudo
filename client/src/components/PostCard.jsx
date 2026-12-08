@@ -1,4 +1,7 @@
-// Tarjeta de un post: autor, fecha y contenido.
+import { BotonMeGusta } from './BotonMeGusta'
+import { Comentarios } from './Comentarios'
+
+// Tarjeta de un post: autor, fecha, contenido, me gusta y comentarios.
 export function PostCard({ post }) {
   return (
     <article className="tarjeta">
@@ -11,6 +14,10 @@ export function PostCard({ post }) {
         {post.oculto && <span className="etiqueta-oculto">Oculto</span>}
       </p>
       <p className="contenido-post">{post.contenido}</p>
+
+      <BotonMeGusta postId={post.id} meGustaIniciales={post.me_gusta} />
+      {/* comentarios(count) llega como [{ count: N }] */}
+      <Comentarios postId={post.id} totalInicial={post.comentarios?.[0]?.count} />
     </article>
   )
 }

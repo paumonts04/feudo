@@ -2,10 +2,16 @@ import { supabase } from '../lib/supabaseClient'
 
 // ForumManager del diagrama de clases: centraliza las consultas del foro.
 // Los permisos no se comprueban aquí: los aplica la base de datos con RLS
-// (qué posts se ven y quién puede publicar).
+// (qué se ve y quién puede publicar, comentar o dar me gusta).
+// usuario_id nunca se envía al insertar: la base de datos pone auth.uid().
 
-// Columnas de un post, con el nombre del autor mediante la relación posts → perfiles.
-const COLUMNAS_POST = 'id, contenido, fecha, oculto, autor:perfiles(nombre)'
+// Columnas de un post: autor (relación posts → perfiles), quién le ha dado
+// me gusta y cuántos comentarios visibles tiene.
+const COLUMNAS_POST =
+  'id, contenido, fecha, oculto, autor:perfiles(nombre), me_gusta(usuario_id), comentarios(count)'
+
+// Columnas de un comentario, con el nombre del autor.
+const COLUMNAS_COMENTARIO = 'id, texto, fecha, oculto, autor:perfiles(nombre)'
 
 // Posts visibles para el usuario actual, del más reciente al más antiguo.
 export async function obtenerPosts() {
@@ -16,12 +22,52 @@ export async function obtenerPosts() {
   return { data, error }
 }
 
-// Publica un post. No se envía usuario_id: la base de datos pone auth.uid().
+// Publica un post.
 export async function crearPost(contenido) {
   const { data, error } = await supabase
     .from('posts')
     .insert({ contenido })
     .select(COLUMNAS_POST)
+    .single()
+  return { data, error }
+}
+
+// Da me gusta a un post. El unique (post_id, usuario_id) impide duplicados.
+export async function darMeGusta(postId) {
+  const { data, error } = await supabase
+    .from('me_gusta')
+    .insert({ post_id: postId })
+  return { data, error }
+}
+
+// Quita el me gusta propio. Si RLS no deja borrar, no hay error, sino cero filas:
+// por eso se devuelven las filas borradas.
+export async function quitarMeGusta(postId, usuarioId) {
+  const { data, error } = await supabase
+    .from('me_gusta')
+    .delete()
+    .eq('post_id', postId)
+    .eq('usuario_id', usuarioId)
+    .select('id')
+  return { data, error }
+}
+
+// Comentarios visibles de un post, del más antiguo al más reciente.
+export async function obtenerComentarios(postId) {
+  const { data, error } = await supabase
+    .from('comentarios')
+    .select(COLUMNAS_COMENTARIO)
+    .eq('post_id', postId)
+    .order('fecha', { ascending: true })
+  return { data, error }
+}
+
+// Publica un comentario en un post.
+export async function crearComentario(postId, texto) {
+  const { data, error } = await supabase
+    .from('comentarios')
+    .insert({ post_id: postId, texto })
+    .select(COLUMNAS_COMENTARIO)
     .single()
   return { data, error }
 }
