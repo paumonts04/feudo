@@ -71,3 +71,25 @@ export async function crearComentario(postId, texto) {
     .single()
   return { data, error }
 }
+
+// Moderación: no se hace update directo porque no hay política de UPDATE.
+// Las funciones SQL comprueban el rol en la base de datos y lanzan un error
+// en español si quien llama no puede moderar.
+
+// Oculta o muestra un post (MODERADOR, ADMIN).
+export async function cambiarVisibilidadPost(postId, oculto) {
+  const { error } = await supabase.rpc('cambiar_visibilidad_post', {
+    p_post_id: postId,
+    p_oculto: oculto,
+  })
+  return { error }
+}
+
+// Oculta o muestra un comentario (MODERADOR, ADMIN).
+export async function cambiarVisibilidadComentario(comentarioId, oculto) {
+  const { error } = await supabase.rpc('cambiar_visibilidad_comentario', {
+    p_comentario_id: comentarioId,
+    p_oculto: oculto,
+  })
+  return { error }
+}

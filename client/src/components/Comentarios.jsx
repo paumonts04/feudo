@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
-import { crearComentario, obtenerComentarios } from '../services/forumManager'
+import {
+  cambiarVisibilidadComentario,
+  crearComentario,
+  obtenerComentarios,
+} from '../services/forumManager'
+import { BotonModeracion } from './BotonModeracion'
 
 // Mismo límite que el CHECK de la tabla comentarios.
 const MAX_CARACTERES = 1000
@@ -70,6 +75,17 @@ export function Comentarios({ postId, totalInicial }) {
     setTotal((n) => n + 1)
   }
 
+  // Cambia la visibilidad de un comentario y, si sale bien, actualiza solo ese.
+  async function moderarComentario(comentarioId, oculto) {
+    const { error } = await cambiarVisibilidadComentario(comentarioId, oculto)
+    if (!error) {
+      setComentarios((lista) =>
+        lista.map((c) => (c.id === comentarioId ? { ...c, oculto } : c)),
+      )
+    }
+    return { error }
+  }
+
   const idCampo = `nuevo-comentario-${postId}`
 
   return (
@@ -95,6 +111,10 @@ export function Comentarios({ postId, totalInicial }) {
                 {comentario.oculto && <span className="etiqueta-oculto">Oculto</span>}
               </p>
               <p className="contenido-post">{comentario.texto}</p>
+              <BotonModeracion
+                oculto={comentario.oculto}
+                onCambiar={(oculto) => moderarComentario(comentario.id, oculto)}
+              />
             </div>
           ))}
 

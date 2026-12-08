@@ -128,3 +128,14 @@ comentarios de todos los posts. Quitar un me gusta solo borra el propio porque l
 RLS, y la base de datos impide duplicados con `unique (post_id, usuario_id)`.
 
 **Descartado:** cargar todos los comentarios con los posts (datos innecesarios).
+
+### Moderación desde la interfaz
+**Qué:** moderadores y administradores ocultan o muestran posts y comentarios con un botón
+que llama a las funciones SQL `cambiar_visibilidad_post` y `cambiar_visibilidad_comentario`
+mediante `supabase.rpc()`.
+
+**Por qué:** no existe política de UPDATE en esas tablas (RLS no limita columnas), así que la
+función es la única vía para cambiar `oculto`. Mostrar el botón solo a moderadores es
+experiencia de usuario: la función comprueba el rol por su cuenta.
+
+**Descartado:** update directo desde el cliente.
