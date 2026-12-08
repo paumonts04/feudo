@@ -155,7 +155,8 @@ solo lo hace evidente.
 ### Mapa y lectura de GPX
 **Qué:** el mapa usa Leaflet (`react-leaflet`) con teselas de OpenStreetMap. El GPX se lee en
 el navegador con `DOMParser` (`src/services/gpx.js`), que extrae los puntos y calcula la
-distancia (fórmula de Haversine), el desnivel positivo y la duración.
+distancia (fórmula de Haversine), el desnivel positivo y la duración. El territorio de una
+ruta guardada se muestra como polígono relleno, y su área viene de la base de datos.
 
 **Por qué:** Leaflet y OpenStreetMap son gratuitos y no necesitan clave de API. Un GPX es un
 XML, así que el navegador puede leerlo sin dependencias adicionales.

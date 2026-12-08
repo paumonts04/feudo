@@ -8,7 +8,7 @@ const BUCKET = 'gpx'
 
 // Columnas de la lista: sin puntos, para no descargar miles de coordenadas por ruta.
 const COLUMNAS_RUTA =
-  'id, nombre, archivo, fecha_subida, fecha_inicio, distancia_m, desnivel_m, duracion_s'
+  'id, nombre, archivo, fecha_subida, fecha_inicio, distancia_m, desnivel_m, duracion_s, area_m2'
 
 // Sube el GPX a la carpeta del usuario y guarda la fila con sus datos.
 // Storage y la tabla no comparten transacción: si el insert falla, se borra el

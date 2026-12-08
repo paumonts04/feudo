@@ -113,3 +113,17 @@ la comunidad.
 **Descartado:** columna `geometry` de PostGIS en la v1 (se añadirá en la v2 para calcular el
 territorio a partir de estos puntos); guardar solo el archivo (habría que procesarlo en cada
 visita).
+
+### Territorio calculado con PostGIS
+**Qué:** al guardar una ruta cerrada (termina a 50 m o menos de donde empezó), un trigger
+construye con PostGIS el polígono que encierra y su área en m² (columnas `territorio` y
+`area_m2`). Las rutas que se cruzan a sí mismas se reparan con `ST_MakeValid`, que las separa
+en polígonos válidos.
+
+**Por qué:** el área la calcula la base de datos y no el cliente, así que no se puede
+falsear. El tipo `geography` mide distancias y áreas en metros reales sobre la superficie
+terrestre. La v2 usará este polígono para quitar territorio a otros usuarios
+(`ST_Difference`) y unir reconquistas (`ST_Union`).
+
+**Descartado:** calcular el área en React con una librería como Turf.js (el cliente podría
+enviar un valor falso); medir en grados con `geometry` (no da metros).

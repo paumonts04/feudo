@@ -27,6 +27,13 @@ Lee primero el `AGENTS.md` de la raíz.
 - `rutas`: datos calculados de un GPX (`distancia_m`, `desnivel_m`, `duracion_s`,
   `fecha_inicio`) y `puntos` en `jsonb` como `[[lat, lon, ele], ...]`. `archivo` (único) es
   la ruta en Storage: `"<usuario_id>/<nombre>.gpx"`.
+- `rutas.territorio` (`MultiPolygon`, SRID 4326) y `rutas.area_m2`: las calcula el trigger
+  `al_guardar_ruta` → `calcular_territorio()` al insertar. Cualquier valor enviado por el
+  cliente se sobrescribe. Solo hay territorio si la ruta está **cerrada**: el final está a
+  50 m o menos del inicio (y tiene al menos 4 puntos); si no, ambas columnas quedan a
+  `null`. Las autointersecciones se reparan con `ST_MakeValid` y el área se mide con
+  `geography` (m² reales). Requiere la extensión PostGIS, instalada en el esquema
+  `extensions`.
 - Ids: `uuid` en `perfiles` (el de Auth); `bigint generated always as identity` en el resto.
 - `usuario_id` tiene `default auth.uid()`.
 

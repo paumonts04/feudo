@@ -5,6 +5,13 @@
 
 
 -- ---------------------------------------------------------
+-- Extensiones
+-- ---------------------------------------------------------
+-- PostGIS: territorio de las rutas (sección 14).
+create extension if not exists postgis with schema extensions;
+
+
+-- ---------------------------------------------------------
 -- 1. Tipo enumerado de roles
 -- ---------------------------------------------------------
 create type public.rol as enum ('USUARIO', 'MODERADOR', 'ADMIN');
@@ -314,7 +321,10 @@ create table public.rutas (
   distancia_m double precision not null check (distancia_m >= 0),
   desnivel_m double precision check (desnivel_m >= 0),
   duracion_s integer check (duracion_s >= 0),
-  puntos jsonb not null
+  puntos jsonb not null,
+  -- Calculadas por el trigger al_guardar_ruta (sección 14); null si no está cerrada.
+  territorio extensions.geometry(MultiPolygon, 4326),
+  area_m2 double precision check (area_m2 >= 0)
 );
 
 create index rutas_usuario_fecha_idx on public.rutas (usuario_id, fecha_subida desc);
@@ -356,3 +366,63 @@ using (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Borrar tus GPX"
 on storage.objects for delete to authenticated
 using (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- ---------------------------------------------------------
+-- 14. Territorio de las rutas (PostGIS)
+--     Al insertar una ruta cerrada (final a 50 m o menos del inicio), calcula
+--     el polígono que encierra (territorio) y su área en m² (area_m2).
+--     Lo que envíe el cliente en esas columnas se sobrescribe.
+-- ---------------------------------------------------------
+create function public.calcular_territorio()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_linea extensions.geometry;
+  v_poligono extensions.geometry;
+begin
+  -- Nunca se confía en lo que envíe el cliente
+  new.territorio := null;
+  new.area_m2 := null;
+
+  -- Línea a partir de los puntos [[lat, lon, ele], ...] (PostGIS usa lon, lat)
+  select extensions.st_makeline(
+           extensions.st_setsrid(
+             extensions.st_makepoint((p->>1)::float8, (p->>0)::float8), 4326)
+           order by n)
+    into v_linea
+    from jsonb_array_elements(new.puntos) with ordinality as t(p, n);
+
+  if v_linea is null or extensions.st_npoints(v_linea) < 4 then
+    return new;
+  end if;
+
+  -- Ruta cerrada: termina a 50 m o menos de donde empezó
+  if extensions.st_distance(
+       extensions.st_startpoint(v_linea)::extensions.geography,
+       extensions.st_endpoint(v_linea)::extensions.geography) > 50 then
+    return new;
+  end if;
+
+  -- Cierra el anillo, repara las autointersecciones y se queda con los polígonos
+  v_poligono := extensions.st_collectionextract(
+    extensions.st_makevalid(
+      extensions.st_makepolygon(
+        extensions.st_addpoint(v_linea, extensions.st_startpoint(v_linea)))), 3);
+
+  if extensions.st_isempty(v_poligono) then
+    return new;
+  end if;
+
+  new.territorio := extensions.st_multi(v_poligono);
+  -- Área real en m² sobre la superficie terrestre (geography)
+  new.area_m2 := extensions.st_area(new.territorio::extensions.geography);
+  return new;
+end;
+$$;
+
+create trigger al_guardar_ruta
+before insert on public.rutas
+for each row execute function public.calcular_territorio();

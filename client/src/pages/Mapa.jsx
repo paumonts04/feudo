@@ -35,11 +35,31 @@ function DatosRuta({ distanciaM, desnivelM, duracionS }) {
   )
 }
 
+// Territorio de una ruta guardada. area_m2 lo calcula la base de datos y es
+// null si la ruta no está cerrada.
+function formatearTerritorio(areaM2) {
+  if (areaM2 === null) return 'Sin territorio: la ruta no está cerrada'
+  return `Territorio: ${(areaM2 / 1e6).toFixed(3)} km² (${Math.round(areaM2 / 1e4)} ha)`
+}
+
+// Datos de una fila de rutas en el formato de la ruta mostrada (sin puntos).
+function datosDeFila(fila) {
+  return {
+    nombre: fila.nombre,
+    distanciaM: fila.distancia_m,
+    desnivelM: fila.desnivel_m,
+    duracionS: fila.duracion_s,
+    areaM2: fila.area_m2,
+    guardada: true,
+  }
+}
+
 // Página del mapa: leer un GPX, guardarlo y gestionar las rutas guardadas.
 export function Mapa() {
   const { sesion } = useAuth()
 
-  // Ruta que se ve en el mapa: { nombre, puntos, distanciaM, desnivelM, duracionS }.
+  // Ruta que se ve en el mapa: { nombre, puntos, distanciaM, desnivelM, duracionS },
+  // y si está guardada, además { areaM2, guardada: true }.
   const [rutaMostrada, setRutaMostrada] = useState(null)
   // GPX leído pero sin guardar: { archivo (File), datos }.
   const [pendiente, setPendiente] = useState(null)
@@ -117,8 +137,9 @@ export function Mapa() {
     }
 
     // Ya guardada: se quita el formulario para no guardarla dos veces.
+    // El territorio viene en la fila devuelta, calculado por la base de datos.
     setPendiente(null)
-    setRutaMostrada(datos)
+    setRutaMostrada({ ...datosDeFila(data), puntos: datos.puntos })
     setRutas((lista) => [data, ...lista])
     setMensaje('Ruta guardada')
   }
@@ -136,13 +157,7 @@ export function Mapa() {
       return
     }
     setPendiente(null)
-    setRutaMostrada({
-      nombre: ruta.nombre,
-      puntos: data,
-      distanciaM: ruta.distancia_m,
-      desnivelM: ruta.desnivel_m,
-      duracionS: ruta.duracion_s,
-    })
+    setRutaMostrada({ ...datosDeFila(ruta), puntos: data })
   }
 
   async function borrar(ruta) {
@@ -194,7 +209,15 @@ export function Mapa() {
           <p>
             <DatosRuta {...rutaMostrada} />
           </p>
-          <MapaRuta puntos={rutaMostrada.puntos} />
+          <p>
+            {rutaMostrada.guardada
+              ? formatearTerritorio(rutaMostrada.areaM2)
+              : 'El territorio se calcula al guardar la ruta'}
+          </p>
+          <MapaRuta
+            puntos={rutaMostrada.puntos}
+            territorio={rutaMostrada.guardada && rutaMostrada.areaM2 !== null}
+          />
         </>
       )}
 
@@ -222,6 +245,7 @@ export function Mapa() {
               duracionS={ruta.duracion_s}
             />
           </p>
+          <p>{formatearTerritorio(ruta.area_m2)}</p>
           <button type="button" onClick={() => ver(ruta)} disabled={rutaOcupada === ruta.id}>
             Ver
           </button>{' '}
