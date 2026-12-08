@@ -2,8 +2,8 @@ import { supabase } from '../lib/supabaseClient'
 
 // UserManager del diagrama de clases: centraliza las consultas de usuarios.
 // No hay update directo sobre perfiles (no existe política de UPDATE): los cambios
-// de rol y baneo pasan por funciones SQL que comprueban que quien llama es ADMIN
-// y lanzan un error en español si no lo es.
+// de rol y baneo pasan por funciones SQL que comprueban el rol de quien llama y
+// lanzan un error en español si no tiene permiso.
 
 // Todos los perfiles, ordenados por nombre.
 export async function listarUsuarios() {
@@ -14,7 +14,7 @@ export async function listarUsuarios() {
   return { data, error }
 }
 
-// Banea o desbanea a un usuario (ADMIN; no sobre uno mismo).
+// Banea o desbanea a un usuario: MODERADOR (solo a rol USUARIO) o ADMIN; no sobre uno mismo.
 export async function cambiarBaneo(usuarioId, baneado) {
   const { error } = await supabase.rpc('cambiar_baneo', {
     p_usuario_id: usuarioId,

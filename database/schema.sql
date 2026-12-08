@@ -234,7 +234,9 @@ $$;
 
 
 -- ---------------------------------------------------------
--- 10. Funciones de administración (solo ADMIN)
+-- 10. Funciones de administración
+--     cambiar_baneo: MODERADOR (solo sobre USUARIO) y ADMIN (sobre
+--     cualquiera menos sí mismo). cambiar_rol: solo ADMIN.
 -- ---------------------------------------------------------
 create function public.cambiar_baneo(p_usuario_id uuid, p_baneado boolean)
 returns void
@@ -242,21 +244,28 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_rol_actual public.rol := coalesce(public.rol_actual(), 'USUARIO');
+  v_rol_objetivo public.rol;
 begin
-  if coalesce(public.rol_actual(), 'USUARIO') <> 'ADMIN'
-     or public.esta_baneado() then
-    raise exception 'Solo un administrador puede banear usuarios';
+  if v_rol_actual not in ('MODERADOR', 'ADMIN') or public.esta_baneado() then
+    raise exception 'No tienes permiso para banear usuarios';
   end if;
 
   if p_usuario_id = auth.uid() then
     raise exception 'No puedes cambiar tu propio estado de baneo';
   end if;
 
-  update public.perfiles set baneado = p_baneado where id = p_usuario_id;
-
+  select rol into v_rol_objetivo from public.perfiles where id = p_usuario_id;
   if not found then
     raise exception 'El usuario no existe';
   end if;
+
+  if v_rol_actual = 'MODERADOR' and v_rol_objetivo <> 'USUARIO' then
+    raise exception 'Un moderador solo puede banear a usuarios';
+  end if;
+
+  update public.perfiles set baneado = p_baneado where id = p_usuario_id;
 end;
 $$;
 
