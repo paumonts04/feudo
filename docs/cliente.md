@@ -107,3 +107,14 @@ pasar al rol `ADMIN`.
 **Por qué:** la navegación y el cierre de sesión se definen una sola vez. Ocultar el panel de
 admin es solo experiencia de usuario: las funciones SQL de administración comprueban el rol
 por su cuenta.
+
+### Consultas del foro en forumManager.js
+**Qué:** las consultas del foro están en `src/services/forumManager.js` (clase ForumManager
+del diagrama). Los posts se obtienen junto con el nombre del autor en una sola consulta,
+usando la relación `posts` → `perfiles`.
+
+**Por qué:** separa el acceso a datos de los componentes y evita una consulta por cada post.
+El autor no se envía al publicar: lo asigna la base de datos con `auth.uid()`, y RLS impide
+publicar a usuarios baneados.
+
+**Descartado:** consultar el autor de cada post por separado (una petición por post).

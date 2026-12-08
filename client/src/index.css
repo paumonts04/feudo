@@ -34,3 +34,23 @@ body {
   margin: 0 auto;
   padding: 0 1rem;
 }
+
+/* Tarjetas de los posts */
+.tarjeta {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Respeta los saltos de línea que escribe el usuario */
+.contenido-post {
+  white-space: pre-wrap;
+}
+
+.etiqueta-oculto {
+  background: #eee;
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.85em;
+}
