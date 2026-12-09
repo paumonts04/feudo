@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import {
+  borrarComentario,
   cambiarVisibilidadComentario,
   crearComentario,
   obtenerComentarios,
 } from '../services/forumManager'
-import { BotonModeracion } from './BotonModeracion'
+import { AccionesContenido } from './AccionesContenido'
 
 // Mismo límite que el CHECK de la tabla comentarios.
 const MAX_CARACTERES = 1000
@@ -75,15 +76,36 @@ export function Comentarios({ postId, totalInicial }) {
     setTotal((n) => n + 1)
   }
 
+  // Aplica cambios a un solo comentario de la lista.
+  function actualizarComentario(comentarioId, cambiar) {
+    setComentarios((lista) =>
+      lista.map((c) => (c.id === comentarioId ? cambiar(c) : c)),
+    )
+  }
+
   // Cambia la visibilidad de un comentario y, si sale bien, actualiza solo ese.
   async function moderarComentario(comentarioId, oculto) {
     const { error } = await cambiarVisibilidadComentario(comentarioId, oculto)
+    if (!error) actualizarComentario(comentarioId, (c) => ({ ...c, oculto }))
+    return { error }
+  }
+
+  // Borra un comentario propio y lo quita de la lista.
+  async function borrar(comentarioId) {
+    const { error } = await borrarComentario(comentarioId)
     if (!error) {
-      setComentarios((lista) =>
-        lista.map((c) => (c.id === comentarioId ? { ...c, oculto } : c)),
-      )
+      setComentarios((lista) => lista.filter((c) => c.id !== comentarioId))
+      setTotal((n) => n - 1)
     }
     return { error }
+  }
+
+  // Tras banear o desbanear, actualiza el autor de ese comentario.
+  function alCambiarBaneo(comentarioId, baneado) {
+    actualizarComentario(comentarioId, (c) => ({
+      ...c,
+      autor: { ...c.autor, baneado },
+    }))
   }
 
   const idCampo = `nuevo-comentario-${postId}`
@@ -107,19 +129,21 @@ export function Comentarios({ postId, totalInicial }) {
 
           {comentarios?.map((comentario) => (
             <div key={comentario.id} className="comentario">
-              <p className="tarjeta-cabecera">
-                <strong>{comentario.autor?.nombre ?? 'Usuario desconocido'}</strong>{' '}
+              <div className="tarjeta-cabecera">
+                <strong>{comentario.autor?.nombre ?? 'Usuario desconocido'}</strong>
                 <time className="fecha" dateTime={comentario.fecha}>
                   {new Date(comentario.fecha).toLocaleString('es-ES')}
-                </time>{' '}
+                </time>
                 {/* Solo lo ven moderadores y admins */}
                 {comentario.oculto && <span className="etiqueta-oculto">Oculto</span>}
-              </p>
+                <AccionesContenido
+                  elemento={comentario}
+                  onBorrar={() => borrar(comentario.id)}
+                  onCambiarVisibilidad={(oculto) => moderarComentario(comentario.id, oculto)}
+                  onBaneoCambiado={(baneado) => alCambiarBaneo(comentario.id, baneado)}
+                />
+              </div>
               <p className="contenido-post">{comentario.texto}</p>
-              <BotonModeracion
-                oculto={comentario.oculto}
-                onCambiar={(oculto) => moderarComentario(comentario.id, oculto)}
-              />
             </div>
           ))}
 

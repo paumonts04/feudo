@@ -22,7 +22,8 @@ Lee primero el `AGENTS.md` de la raíz.
 - `perfiles`: amplía `auth.users`. Lo crea el trigger `al_registrarse` → `crear_perfil()`,
   que copia `nombre` de `raw_user_meta_data`. El rol siempre empieza en `USUARIO`.
   Sin `nombre` válido, el alta en Auth se cancela.
-- `posts`, `comentarios`: con `oculto` para la moderación (se oculta, nunca se borra).
+- `posts`, `comentarios`: con `oculto` para la moderación (oculta el contenido ajeno, nunca
+  lo borra). Solo el autor puede borrar lo suyo; un post se borra con sus comentarios y me gusta.
 - `me_gusta`: `unique (post_id, usuario_id)`.
 - `rutas`: datos calculados de un GPX (`distancia_m`, `desnivel_m`, `duracion_s`,
   `fecha_inicio`) y `puntos` en `jsonb` como `[[lat, lon, ele], ...]`. `archivo` (único) es
@@ -41,8 +42,8 @@ Lee primero el `AGENTS.md` de la raíz.
 | Tabla | SELECT | INSERT | DELETE |
 |---|---|---|---|
 | `perfiles` | autenticados | — (trigger) | — |
-| `posts` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | — |
-| `comentarios` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | — |
+| `posts` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
+| `comentarios` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
 | `me_gusta` | autenticados | propio y no baneado | propio y no baneado |
 | `rutas` | solo las propias | propia y con `archivo` en tu carpeta | solo las propias |
 

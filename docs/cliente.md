@@ -186,3 +186,11 @@ permiten cambiar la identidad visual desde un único sitio.
 
 **Descartado:** Tailwind CSS y Bootstrap (dependencias y configuración innecesarias para el
 tamaño de la v1).
+
+### Menú de acciones en posts y comentarios
+**Qué:** cada post y comentario tiene un menú "⋯" con las acciones permitidas al usuario
+actual: borrar lo propio, ocultar o mostrar (moderador y admin) y banear al autor
+directamente desde el foro.
+
+**Por qué:** agiliza la moderación sin ir al panel de usuarios. El menú solo decide qué se
+muestra: borrar lo limita RLS y banear lo comprueba la función `cambiar_baneo`.

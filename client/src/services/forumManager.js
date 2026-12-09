@@ -5,13 +5,20 @@ import { supabase } from '../lib/supabaseClient'
 // (qué se ve y quién puede publicar, comentar o dar me gusta).
 // usuario_id nunca se envía al insertar: la base de datos pone auth.uid().
 
-// Columnas de un post: autor (relación posts → perfiles), quién le ha dado
-// me gusta y cuántos comentarios visibles tiene.
-const COLUMNAS_POST =
-  'id, contenido, fecha, oculto, autor:perfiles(nombre), me_gusta(usuario_id), comentarios(count)'
+// Datos del autor (relación → perfiles) que usa el menú de acciones:
+// id y rol para saber si se le puede banear, y baneado para la etiqueta del botón.
+const COLUMNAS_AUTOR = 'autor:perfiles(id, nombre, rol, baneado)'
 
-// Columnas de un comentario, con el nombre del autor.
-const COLUMNAS_COMENTARIO = 'id, texto, fecha, oculto, autor:perfiles(nombre)'
+// Columnas de un post: autor, quién le ha dado me gusta y cuántos comentarios
+// visibles tiene. usuario_id indica si el post es del usuario actual.
+const COLUMNAS_POST = `id, usuario_id, contenido, fecha, oculto, ${COLUMNAS_AUTOR}, me_gusta(usuario_id), comentarios(count)`
+
+// Columnas de un comentario, con su autor.
+const COLUMNAS_COMENTARIO = `id, usuario_id, texto, fecha, oculto, ${COLUMNAS_AUTOR}`
+
+// Error para un borrado que RLS ha rechazado. RLS no da error al borrar:
+// simplemente no borra ninguna fila, así que hay que comprobarlo a mano.
+const ERROR_SIN_PERMISO = { message: 'No tienes permiso para borrar esto' }
 
 // Posts visibles para el usuario actual, del más reciente al más antiguo.
 export async function obtenerPosts() {
@@ -70,6 +77,29 @@ export async function crearComentario(postId, texto) {
     .select(COLUMNAS_COMENTARIO)
     .single()
   return { data, error }
+}
+
+// Borra un post propio (RLS solo deja al autor). Sus comentarios y me gusta
+// se borran en cascada en la base de datos.
+export async function borrarPost(postId) {
+  const { data, error } = await supabase
+    .from('posts')
+    .delete()
+    .eq('id', postId)
+    .select('id')
+  if (error) return { error }
+  return { error: data.length === 0 ? ERROR_SIN_PERMISO : null }
+}
+
+// Borra un comentario propio (RLS solo deja al autor).
+export async function borrarComentario(comentarioId) {
+  const { data, error } = await supabase
+    .from('comentarios')
+    .delete()
+    .eq('id', comentarioId)
+    .select('id')
+  if (error) return { error }
+  return { error: data.length === 0 ? ERROR_SIN_PERMISO : null }
 }
 
 // Moderación: no se hace update directo porque no hay política de UPDATE.

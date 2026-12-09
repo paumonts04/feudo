@@ -32,6 +32,11 @@ export function Foro() {
     setPosts((anteriores) => [post, ...anteriores])
   }
 
+  // Quita de la lista el post borrado por su autor.
+  function alBorrar(postId) {
+    setPosts((anteriores) => anteriores.filter((post) => post.id !== postId))
+  }
+
   return (
     <>
       <h2>Foro</h2>
@@ -44,7 +49,7 @@ export function Foro() {
         <p>Todavía no hay publicaciones</p>
       )}
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} onBorrado={alBorrar} />
       ))}
     </>
   )

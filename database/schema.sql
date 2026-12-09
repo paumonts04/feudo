@@ -122,6 +122,13 @@ with check (
   and not public.esta_baneado()
 );
 
+-- El autor puede borrar su post; comentarios y me gusta se borran en cascada.
+create policy "Borrar tus propios posts"
+on public.posts
+for delete
+to authenticated
+using (usuario_id = auth.uid());
+
 
 -- ---------------------------------------------------------
 -- 7. Comentarios
@@ -156,6 +163,12 @@ with check (
   usuario_id = auth.uid()
   and not public.esta_baneado()
 );
+
+create policy "Borrar tus propios comentarios"
+on public.comentarios
+for delete
+to authenticated
+using (usuario_id = auth.uid());
 
 
 -- ---------------------------------------------------------
