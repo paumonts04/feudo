@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient'
+import { simplificarPuntos } from './gpx'
 
 // Gestión de las rutas GPX: archivo original en Storage (bucket privado gpx) y
 // datos calculados en la tabla rutas. RLS limita todo a lo propio, tanto en la
@@ -7,8 +8,9 @@ import { supabase } from '../lib/supabaseClient'
 const BUCKET = 'gpx'
 
 // Columnas de la lista: sin puntos, para no descargar miles de coordenadas por ruta.
+// vista_previa (unos 100 puntos) basta para la miniatura del mapa.
 const COLUMNAS_RUTA =
-  'id, nombre, archivo, fecha_subida, fecha_inicio, distancia_m, desnivel_m, duracion_s, area_m2'
+  'id, nombre, archivo, fecha_subida, fecha_inicio, distancia_m, desnivel_m, duracion_s, area_m2, vista_previa'
 
 // Sube el GPX a la carpeta del usuario y guarda la fila con sus datos.
 // Storage y la tabla no comparten transacción: si el insert falla, se borra el
@@ -32,6 +34,7 @@ export async function guardarRuta(usuarioId, archivo, datos) {
       desnivel_m: datos.desnivelM,
       duracion_s: datos.duracionS,
       puntos: datos.puntos,
+      vista_previa: simplificarPuntos(datos.puntos),
     })
     .select(COLUMNAS_RUTA)
     .single()
@@ -52,14 +55,15 @@ export async function listarRutas() {
   return { data, error }
 }
 
-// Puntos de una ruta, que solo se descargan al abrirla.
-export async function obtenerPuntos(rutaId) {
+// Ruta completa con todos sus puntos, para la página de detalle.
+// data es null si no existe o RLS no la devuelve (no es propia).
+export async function obtenerRuta(rutaId) {
   const { data, error } = await supabase
     .from('rutas')
-    .select('puntos')
+    .select(`${COLUMNAS_RUTA}, puntos`)
     .eq('id', rutaId)
-    .single()
-  return { data: data?.puntos ?? null, error }
+    .maybeSingle()
+  return { data, error }
 }
 
 // Borra la fila y después el archivo de Storage.

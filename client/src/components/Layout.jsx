@@ -25,7 +25,7 @@ export function Layout() {
             <NavLink to="/" end>
               Foro
             </NavLink>
-            <NavLink to="/mapa">Mapa</NavLink>
+            <NavLink to="/actividades">Actividades</NavLink>
             {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
             {(perfil?.rol === 'MODERADOR' || perfil?.rol === 'ADMIN') && (
               <NavLink to="/admin">Usuarios</NavLink>

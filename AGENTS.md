@@ -89,8 +89,9 @@ del Drive del equipo), con ID `T01`, `T02`... Puedes citar el ID en el commit.
 - ✅ Foro: layout con barra de navegación, ruta de admin por rol, posts, comentarios,
   me gusta y moderación de posts y comentarios.
 - ✅ Panel de usuarios: MODERADOR banea a `USUARIO`; ADMIN banea a cualquiera y cambia roles.
-- ✅ Mapa: subida de GPX, cálculo de distancia, desnivel y duración, guardado en Storage y
-  en la tabla `rutas`, lista y borrado de rutas propias.
+- ✅ Actividades: subida de GPX, cálculo de distancia, desnivel y duración, guardado en
+  Storage y en la tabla `rutas`, lista con miniaturas (`Actividades.jsx`) y detalle con el
+  mapa grande y borrado (`DetalleActividad.jsx`).
 - ✅ Cálculo del territorio: área de rutas cerradas con PostGIS.
 - ⏳ Siguiente: estilos y repaso final para la entrega de la v1.
 - ⏳ Primer ADMIN: se asigna a mano en el SQL Editor tras registrarse (ver `database/AGENTS.md`).

@@ -194,3 +194,14 @@ directamente desde el foro.
 
 **Por qué:** agiliza la moderación sin ir al panel de usuarios. El menú solo decide qué se
 muestra: borrar lo limita RLS y banear lo comprueba la función `cambiar_baneo`.
+
+### Lista de actividades con miniaturas
+**Qué:** la página de actividades muestra cada ruta en una tarjeta con un mapa en miniatura,
+que lleva a una página de detalle con el mapa grande. Las miniaturas usan `vista_previa`, una
+versión de la ruta con unos 100 puntos guardada al subirla; el detalle carga todos los puntos.
+
+**Por qué:** una ruta puede tener miles de puntos; descargarlos todos para la lista sería
+lento. La versión simplificada basta para una miniatura.
+
+**Descartado:** cargar todos los puntos en la lista; generar imágenes estáticas del mapa
+(necesitaría un servicio externo).

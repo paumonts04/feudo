@@ -327,6 +327,7 @@ $$;
 -- 12. Rutas (GPX procesados en el cliente)
 --     archivo: ruta en Storage "<usuario_id>/<nombre>.gpx".
 --     puntos: [[lat, lon, ele], ...]. Solo lo propio; el baneo no afecta.
+--     vista_previa: unos 100 puntos de la ruta, mismo formato, para las miniaturas.
 -- ---------------------------------------------------------
 create table public.rutas (
   id bigint generated always as identity primary key,
@@ -339,6 +340,7 @@ create table public.rutas (
   desnivel_m double precision check (desnivel_m >= 0),
   duracion_s integer check (duracion_s >= 0),
   puntos jsonb not null,
+  vista_previa jsonb,
   -- Calculadas por el trigger al_guardar_ruta (sección 14); null si no está cerrada.
   territorio extensions.geometry(MultiPolygon, 4326),
   area_m2 double precision check (area_m2 >= 0)

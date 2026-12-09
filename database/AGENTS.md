@@ -28,6 +28,9 @@ Lee primero el `AGENTS.md` de la raíz.
 - `rutas`: datos calculados de un GPX (`distancia_m`, `desnivel_m`, `duracion_s`,
   `fecha_inicio`) y `puntos` en `jsonb` como `[[lat, lon, ele], ...]`. `archivo` (único) es
   la ruta en Storage: `"<usuario_id>/<nombre>.gpx"`.
+- `rutas.vista_previa` (`jsonb`, admite `null`): unos 100 puntos de la ruta con el mismo
+  formato que `puntos`, para las miniaturas de la lista. La calcula el cliente al subir la
+  ruta (`simplificarPuntos` en `gpx.js`); la lista la lee en vez de `puntos`.
 - `rutas.territorio` (`MultiPolygon`, SRID 4326) y `rutas.area_m2`: las calcula el trigger
   `al_guardar_ruta` → `calcular_territorio()` al insertar. Cualquier valor enviado por el
   cliente se sobrescribe. Solo hay territorio si la ruta está **cerrada**: el final está a

@@ -62,7 +62,7 @@ La interfaz debe avisarles y ocultar esos botones.
 | LoginManager | `supabase.auth` |
 | ForumManager | `src/services/forumManager.js` |
 | UserManager | `src/services/userManager.js` |
-| Mapa | `src/pages/Mapa.jsx` + `src/components/MapaRuta.jsx` |
+| Mapa | `src/pages/Actividades.jsx` (lista), `src/pages/DetalleActividad.jsx` (detalle) + `src/components/MapaRuta.jsx` |
 | Lectura de GPX | `src/services/gpx.js` |
 | Rutas | `src/services/rutaManager.js` |
 | MainPage, Forum, AdminPanel | Componentes/páginas de React |

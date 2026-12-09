@@ -79,6 +79,17 @@ export function distanciaHaversine(a, b) {
   return 2 * RADIO_TIERRA_M * Math.asin(Math.sqrt(h))
 }
 
+// Versión reducida de una ruta para las miniaturas: como mucho unos "maximo" puntos,
+// tomando 1 de cada N y conservando siempre el primero y el último.
+export function simplificarPuntos(puntos, maximo = 100) {
+  if (puntos.length <= maximo) return puntos
+  const paso = Math.ceil(puntos.length / maximo)
+  const resultado = puntos.filter((_, i) => i % paso === 0)
+  const ultimo = puntos[puntos.length - 1]
+  if (resultado[resultado.length - 1] !== ultimo) resultado.push(ultimo)
+  return resultado
+}
+
 // Distancia total y desnivel positivo (suma de subidas; null si no hay altitudes).
 export function calcularEstadisticas(puntos) {
   let distanciaM = 0
