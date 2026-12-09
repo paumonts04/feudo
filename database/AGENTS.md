@@ -42,8 +42,8 @@ Lee primero el `AGENTS.md` de la raíz.
 | Tabla | SELECT | INSERT | DELETE |
 |---|---|---|---|
 | `perfiles` | autenticados | — (trigger) | — |
-| `posts` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
-| `comentarios` | no ocultos; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
+| `posts` | no ocultos y los propios; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
+| `comentarios` | no ocultos y los propios; MODERADOR/ADMIN ven todos | propio y no baneado | solo el autor |
 | `me_gusta` | autenticados | propio y no baneado | propio y no baneado |
 | `rutas` | solo las propias | propia y con `archivo` en tu carpeta | solo las propias |
 

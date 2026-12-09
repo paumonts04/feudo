@@ -3,13 +3,14 @@ import { borrarPost, cambiarVisibilidadPost } from '../services/forumManager'
 import { AccionesContenido } from './AccionesContenido'
 import { BotonMeGusta } from './BotonMeGusta'
 import { Comentarios } from './Comentarios'
+import { EtiquetaOculto } from './EtiquetaOculto'
 
 // Tarjeta de un post: autor, fecha, contenido, me gusta, comentarios y menú de acciones.
-// onBorrado(postId) avisa a la lista para quitar el post.
-export function PostCard({ post, onBorrado }) {
+// - onBorrado(postId): la lista quita el post.
+// - onBaneoCambiado(autorId, baneado): la lista actualiza todos los posts de ese autor.
+export function PostCard({ post, onBorrado, onBaneoCambiado }) {
   // Estado local para que la etiqueta "Oculto" y el menú cambien sin recargar.
   const [oculto, setOculto] = useState(post.oculto)
-  const [autor, setAutor] = useState(post.autor)
 
   async function cambiarVisibilidad(nuevoValor) {
     const { error } = await cambiarVisibilidadPost(post.id, nuevoValor)
@@ -23,25 +24,21 @@ export function PostCard({ post, onBorrado }) {
     return { error }
   }
 
-  function alCambiarBaneo(baneado) {
-    setAutor((anterior) => ({ ...anterior, baneado }))
-  }
-
   return (
     <article className="tarjeta">
       <div className="tarjeta-cabecera">
-        <strong>{autor?.nombre ?? 'Usuario desconocido'}</strong>
+        <strong>{post.autor?.nombre ?? 'Usuario desconocido'}</strong>
         <time className="fecha" dateTime={post.fecha}>
           {new Date(post.fecha).toLocaleString('es-ES')}
         </time>
-        {/* Solo lo ven moderadores y admins: RLS no devuelve los ocultos al resto */}
-        {oculto && <span className="etiqueta-oculto">Oculto</span>}
+        {/* RLS solo devuelve los ocultos a moderadores, admins y a su autor */}
+        <EtiquetaOculto oculto={oculto} usuarioId={post.usuario_id} />
         <AccionesContenido
-          elemento={{ ...post, oculto, autor }}
+          elemento={{ ...post, oculto }}
           esPost
           onBorrar={borrar}
           onCambiarVisibilidad={cambiarVisibilidad}
-          onBaneoCambiado={alCambiarBaneo}
+          onBaneoCambiado={(baneado) => onBaneoCambiado(post.autor.id, baneado)}
         />
       </div>
       <p className="contenido-post">{post.contenido}</p>

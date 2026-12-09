@@ -104,12 +104,14 @@ create index posts_fecha_idx on public.posts (fecha desc);
 
 alter table public.posts enable row level security;
 
-create policy "Ver posts visibles, o todos si eres moderador o admin"
+-- El autor sigue viendo lo suyo aunque esté oculto, para saber que se ha moderado.
+create policy "Ver posts visibles, los propios, o todos si eres moderador o admin"
 on public.posts
 for select
 to authenticated
 using (
   oculto = false
+  or usuario_id = auth.uid()
   or public.rol_actual() in ('MODERADOR', 'ADMIN')
 );
 
@@ -146,12 +148,14 @@ create index comentarios_post_id_idx on public.comentarios (post_id);
 
 alter table public.comentarios enable row level security;
 
-create policy "Ver comentarios visibles, o todos si eres moderador o admin"
+-- El autor sigue viendo lo suyo aunque esté oculto, para saber que se ha moderado.
+create policy "Ver comentarios visibles, los propios, o todos si eres moderador o admin"
 on public.comentarios
 for select
 to authenticated
 using (
   oculto = false
+  or usuario_id = auth.uid()
   or public.rol_actual() in ('MODERADOR', 'ADMIN')
 );
 

@@ -32,6 +32,15 @@ export function Foro() {
     setPosts((anteriores) => [post, ...anteriores])
   }
 
+  // Tras banear o desbanear, actualiza al autor en todos sus posts de la lista.
+  function alCambiarBaneo(autorId, baneado) {
+    setPosts((anteriores) =>
+      anteriores.map((post) =>
+        post.autor?.id === autorId ? { ...post, autor: { ...post.autor, baneado } } : post,
+      ),
+    )
+  }
+
   // Quita de la lista el post borrado por su autor.
   function alBorrar(postId) {
     setPosts((anteriores) => anteriores.filter((post) => post.id !== postId))
@@ -49,7 +58,12 @@ export function Foro() {
         <p>Todavía no hay publicaciones</p>
       )}
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} onBorrado={alBorrar} />
+        <PostCard
+          key={post.id}
+          post={post}
+          onBorrado={alBorrar}
+          onBaneoCambiado={alCambiarBaneo}
+        />
       ))}
     </>
   )

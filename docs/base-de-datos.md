@@ -31,7 +31,8 @@ y un entero ocupa menos. `generated always` impide que el cliente elija el id.
 
 ### Ocultar en vez de borrar
 **Qué:** la moderación marca `oculto = true` en posts y comentarios: oculta el contenido
-ajeno, nunca lo borra. Solo el autor puede borrar su propio post o comentario (política de
+ajeno, nunca lo borra. El autor sigue viendo su contenido oculto, marcado como «Oculto por
+moderación». Solo el autor puede borrar su propio post o comentario (política de
 DELETE); al borrar un post se borran en cascada sus comentarios y me gusta.
 
 **Por qué:** las decisiones de moderación se pueden revertir. Borrar lo propio es decisión
@@ -62,8 +63,8 @@ y obligaría a permitir inserciones en `perfiles` desde el cliente).
 | Tabla | SELECT | INSERT | DELETE |
 |---|---|---|---|
 | `perfiles` | Autenticados | — (trigger) | — |
-| `posts` | No ocultos; MODERADOR y ADMIN ven todos | Propio y no baneado | Solo el autor |
-| `comentarios` | No ocultos; MODERADOR y ADMIN ven todos | Propio y no baneado | Solo el autor |
+| `posts` | No ocultos y los propios; MODERADOR y ADMIN ven todos | Propio y no baneado | Solo el autor |
+| `comentarios` | No ocultos y los propios; MODERADOR y ADMIN ven todos | Propio y no baneado | Solo el autor |
 | `me_gusta` | Autenticados | Propio y no baneado | Propio y no baneado |
 
 Ninguna tabla tiene política de UPDATE.

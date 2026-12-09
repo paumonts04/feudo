@@ -7,6 +7,7 @@ import {
   obtenerComentarios,
 } from '../services/forumManager'
 import { AccionesContenido } from './AccionesContenido'
+import { EtiquetaOculto } from './EtiquetaOculto'
 
 // Mismo límite que el CHECK de la tabla comentarios.
 const MAX_CARACTERES = 1000
@@ -100,12 +101,13 @@ export function Comentarios({ postId, totalInicial }) {
     return { error }
   }
 
-  // Tras banear o desbanear, actualiza el autor de ese comentario.
-  function alCambiarBaneo(comentarioId, baneado) {
-    actualizarComentario(comentarioId, (c) => ({
-      ...c,
-      autor: { ...c.autor, baneado },
-    }))
+  // Tras banear o desbanear, actualiza al autor en todos sus comentarios de la lista.
+  function alCambiarBaneo(autorId, baneado) {
+    setComentarios((lista) =>
+      lista.map((c) =>
+        c.autor?.id === autorId ? { ...c, autor: { ...c.autor, baneado } } : c,
+      ),
+    )
   }
 
   const idCampo = `nuevo-comentario-${postId}`
@@ -134,13 +136,13 @@ export function Comentarios({ postId, totalInicial }) {
                 <time className="fecha" dateTime={comentario.fecha}>
                   {new Date(comentario.fecha).toLocaleString('es-ES')}
                 </time>
-                {/* Solo lo ven moderadores y admins */}
-                {comentario.oculto && <span className="etiqueta-oculto">Oculto</span>}
+                {/* RLS solo devuelve los ocultos a moderadores, admins y a su autor */}
+                <EtiquetaOculto oculto={comentario.oculto} usuarioId={comentario.usuario_id} />
                 <AccionesContenido
                   elemento={comentario}
                   onBorrar={() => borrar(comentario.id)}
                   onCambiarVisibilidad={(oculto) => moderarComentario(comentario.id, oculto)}
-                  onBaneoCambiado={(baneado) => alCambiarBaneo(comentario.id, baneado)}
+                  onBaneoCambiado={(baneado) => alCambiarBaneo(comentario.autor.id, baneado)}
                 />
               </div>
               <p className="contenido-post">{comentario.texto}</p>
