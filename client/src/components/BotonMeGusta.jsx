@@ -29,7 +29,10 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
     } else {
       const { error } = await darMeGusta(postId)
       setEnviando(false)
-      if (error) {
+      // 23505 = clave duplicada: el unique (post_id, usuario_id) indica que ese me gusta
+      // ya existía (desde otra pestaña o por un doble clic). No es un error para el
+      // usuario: se marca como dado igual que si la inserción hubiera ido bien.
+      if (error && error.code !== '23505') {
         setError(
           error.message.includes('row-level security')
             ? 'No tienes permiso para dar me gusta'
