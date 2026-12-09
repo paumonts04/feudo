@@ -20,6 +20,7 @@
   --color-exito: #2e7d32;
   --color-exito-fondo: #e8f5e9;
   --color-acento-fondo: #fff1e3;
+  --color-me-gusta: #e0245e;
 
   /* Espacios */
   --espacio-1: 4px;
@@ -389,7 +390,7 @@ input[type='file']::file-selector-button:hover {
 }
 
 .boton-me-gusta[aria-pressed='true'] {
-  color: var(--color-acento);
+  color: var(--color-me-gusta);
   font-weight: 700;
 }
 
