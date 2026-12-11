@@ -1,0 +1,8 @@
+{
+  "repo_notes": [
+    {
+      "content": "Escribe toda la wiki en castellano (español de España): títulos, explicaciones y diagramas. Los nombres de archivos, funciones, tablas y el código se mantienen tal cual. Es el proyecto final de DAM 'Feudo': React + Vite en client/ conectado directamente a Supabase (sin backend propio); la seguridad está en las políticas RLS y funciones SQL de database/schema.sql. La documentación de las decisiones está en docs/.",
+      "author": "Pau Montes"
+    }
+  ]
+}
