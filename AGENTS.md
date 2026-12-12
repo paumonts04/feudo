@@ -93,8 +93,10 @@ del Drive del equipo), con ID `T01`, `T02`... Puedes citar el ID en el commit.
   Storage y en la tabla `rutas`, lista con miniaturas (`Actividades.jsx`) y detalle con el
   mapa grande y borrado (`DetalleActividad.jsx`).
 - ✅ Cálculo del territorio: área de rutas cerradas con PostGIS.
-- ⏳ Siguiente: estilos y repaso final para la entrega de la v1.
-- ⏳ Primer ADMIN: se asigna a mano en el SQL Editor tras registrarse (ver `database/AGENTS.md`).
+- ✅ Estilos con CSS propio.
+- ✅ Entrega v1 (etiqueta `v1.0.0`).
+- ⏳ Siguiente: v2 (app móvil con GPS, robo de territorio entre usuarios y ranking).
+- Primer ADMIN: se asigna a mano en el SQL Editor tras registrarse (ver `database/AGENTS.md`).
 
 ## Cómo arrancar
 ```bash
