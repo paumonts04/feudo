@@ -1,6 +1,8 @@
+// Página de registro: crea la cuenta en Supabase Auth enviando el nombre en los metadatos.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { mensajeError } from '../utils/errores'
 
 // Traduce los errores de Supabase Auth a mensajes en español.
 function traducirError(error) {
@@ -11,10 +13,9 @@ function traducirError(error) {
   if (error.message === 'Database error saving new user') {
     return 'Ese nombre de usuario ya está en uso o no es válido'
   }
-  return `No se ha podido crear la cuenta: ${error.message}`
+  return mensajeError(error, 'crear la cuenta')
 }
 
-// Página de registro: crea la cuenta en Supabase Auth enviando el nombre en los metadatos.
 export function Registro() {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')

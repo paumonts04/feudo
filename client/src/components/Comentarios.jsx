@@ -1,18 +1,15 @@
+// CommentList del diagrama: comentarios de un post, cargados al abrirlos, con el
+// formulario para comentar. Mantiene la lista y el total al comentar, borrar y moderar.
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import {
   borrarComentario,
   cambiarVisibilidadComentario,
-  crearComentario,
   obtenerComentarios,
 } from '../services/forumManager'
-import { AccionesContenido } from './AccionesContenido'
-import { EtiquetaOculto } from './EtiquetaOculto'
+import { Comentario } from './Comentario'
+import { FormularioComentario } from './FormularioComentario'
 
-// Mismo límite que el CHECK de la tabla comentarios.
-const MAX_CARACTERES = 1000
-
-// CommentList del diagrama: comentarios de un post, cargados al abrirlos.
 export function Comentarios({ postId, totalInicial }) {
   const { perfil } = useAuth()
   const [abierto, setAbierto] = useState(false)
@@ -20,10 +17,8 @@ export function Comentarios({ postId, totalInicial }) {
   // null = todavía no cargados.
   const [comentarios, setComentarios] = useState(null)
   const [errorCarga, setErrorCarga] = useState('')
-
-  const [texto, setTexto] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const [errorEnvio, setErrorEnvio] = useState('')
+  // Texto del formulario: aquí y no en el formulario para conservarlo al plegar.
+  const [borrador, setBorrador] = useState('')
 
   // Carga los comentarios la primera vez que se abren.
   useEffect(() => {
@@ -51,43 +46,19 @@ export function Comentarios({ postId, totalInicial }) {
     setAbierto((valor) => !valor)
   }
 
-  const vacio = texto.trim() === ''
-
-  async function comentar(evento) {
-    evento.preventDefault()
-    if (vacio || enviando) return
-
-    setErrorEnvio('')
-    setEnviando(true)
-    const { data, error } = await crearComentario(postId, texto.trim())
-    setEnviando(false)
-
-    if (error) {
-      // RLS rechaza la inserción, por ejemplo, si el usuario está baneado.
-      if (error.message.includes('row-level security')) {
-        setErrorEnvio('No tienes permiso para comentar')
-      } else {
-        setErrorEnvio(`No se ha podido comentar: ${error.message}`)
-      }
-      return
-    }
-
-    setTexto('')
-    setComentarios((lista) => [...(lista ?? []), data])
+  function alComentar(comentario) {
+    setComentarios((lista) => [...(lista ?? []), comentario])
     setTotal((n) => n + 1)
-  }
-
-  // Aplica cambios a un solo comentario de la lista.
-  function actualizarComentario(comentarioId, cambiar) {
-    setComentarios((lista) =>
-      lista.map((c) => (c.id === comentarioId ? cambiar(c) : c)),
-    )
   }
 
   // Cambia la visibilidad de un comentario y, si sale bien, actualiza solo ese.
   async function moderarComentario(comentarioId, oculto) {
     const { error } = await cambiarVisibilidadComentario(comentarioId, oculto)
-    if (!error) actualizarComentario(comentarioId, (c) => ({ ...c, oculto }))
+    if (!error) {
+      setComentarios((lista) =>
+        lista.map((c) => (c.id === comentarioId ? { ...c, oculto } : c)),
+      )
+    }
     return { error }
   }
 
@@ -110,8 +81,6 @@ export function Comentarios({ postId, totalInicial }) {
     )
   }
 
-  const idCampo = `nuevo-comentario-${postId}`
-
   return (
     <section className="comentarios">
       <button
@@ -130,44 +99,23 @@ export function Comentarios({ postId, totalInicial }) {
           {comentarios?.length === 0 && <p>Todavía no hay comentarios</p>}
 
           {comentarios?.map((comentario) => (
-            <div key={comentario.id} className="comentario">
-              <div className="tarjeta-cabecera">
-                <strong>{comentario.autor?.nombre ?? 'Usuario desconocido'}</strong>
-                <time className="fecha" dateTime={comentario.fecha}>
-                  {new Date(comentario.fecha).toLocaleString('es-ES')}
-                </time>
-                {/* RLS solo devuelve los ocultos a moderadores, admins y a su autor */}
-                <EtiquetaOculto oculto={comentario.oculto} usuarioId={comentario.usuario_id} />
-                <AccionesContenido
-                  elemento={comentario}
-                  onBorrar={() => borrar(comentario.id)}
-                  onCambiarVisibilidad={(oculto) => moderarComentario(comentario.id, oculto)}
-                  onBaneoCambiado={(baneado) => alCambiarBaneo(comentario.autor.id, baneado)}
-                />
-              </div>
-              <p className="contenido-post">{comentario.texto}</p>
-            </div>
+            <Comentario
+              key={comentario.id}
+              comentario={comentario}
+              onBorrar={() => borrar(comentario.id)}
+              onCambiarVisibilidad={(oculto) => moderarComentario(comentario.id, oculto)}
+              onBaneoCambiado={(baneado) => alCambiarBaneo(comentario.autor.id, baneado)}
+            />
           ))}
 
           {/* Solo experiencia de usuario: RLS ya impide comentar a los baneados */}
           {perfil && !perfil.baneado && (
-            <form className="formulario" onSubmit={comentar}>
-              <label htmlFor={idCampo}>Nuevo comentario</label>
-              <textarea
-                id={idCampo}
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                maxLength={MAX_CARACTERES}
-                rows={2}
-              />
-              <p className="contador">
-                {texto.length}/{MAX_CARACTERES}
-              </p>
-              <button type="submit" className="boton" disabled={vacio || enviando}>
-                {enviando ? 'Comentando...' : 'Comentar'}
-              </button>
-              {errorEnvio && <p role="alert">{errorEnvio}</p>}
-            </form>
+            <FormularioComentario
+              postId={postId}
+              texto={borrador}
+              onCambiarTexto={setBorrador}
+              onComentado={alComentar}
+            />
           )}
         </>
       )}

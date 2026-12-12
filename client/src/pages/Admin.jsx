@@ -1,3 +1,4 @@
+// Panel de usuarios (MODERADOR y ADMIN): lista con su rol y estado de baneo.
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { cambiarBaneo, cambiarRol, listarUsuarios } from '../services/userManager'
@@ -5,9 +6,8 @@ import { cambiarBaneo, cambiarRol, listarUsuarios } from '../services/userManage
 // Mismos valores que el enum rol de la base de datos.
 const ROLES = ['USUARIO', 'MODERADOR', 'ADMIN']
 
-// Panel de usuarios (MODERADOR y ADMIN): lista con su rol y estado de baneo.
 export function Admin() {
-  const { sesion, perfil } = useAuth()
+  const { sesion, esAdmin } = useAuth()
   const [usuarios, setUsuarios] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -62,7 +62,7 @@ export function Admin() {
                   key={usuario.id}
                   usuario={usuario}
                   esPropio={usuario.id === sesion?.user.id}
-                  esAdmin={perfil?.rol === 'ADMIN'}
+                  esAdmin={esAdmin}
                   onActualizado={actualizarUsuario}
                 />
               ))}

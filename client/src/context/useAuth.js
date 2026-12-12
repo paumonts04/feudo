@@ -1,7 +1,8 @@
+// Hook para leer la autenticación desde cualquier componente:
+// const { sesion, perfil, errorPerfil, cargando, esModerador, esAdmin } = useAuth()
 import { useContext } from 'react'
 import { AuthContext } from './AuthContext'
 
-// Hook para leer la sesión desde cualquier componente: const { sesion, cargando } = useAuth()
 export function useAuth() {
   return useContext(AuthContext)
 }

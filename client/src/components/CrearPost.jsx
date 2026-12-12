@@ -1,10 +1,11 @@
+// Formulario para publicar un post. Avisa al padre con onPublicado(post).
 import { useState } from 'react'
 import { crearPost } from '../services/forumManager'
+import { mensajeError } from '../utils/errores'
 
 // Mismo límite que el CHECK de la tabla posts.
 const MAX_CARACTERES = 2000
 
-// Formulario para publicar un post. Avisa al padre con onPublicado(post).
 export function CrearPost({ onPublicado }) {
   const [contenido, setContenido] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -22,12 +23,7 @@ export function CrearPost({ onPublicado }) {
     setEnviando(false)
 
     if (error) {
-      // RLS rechaza la inserción, por ejemplo, si el usuario está baneado.
-      if (error.message.includes('row-level security')) {
-        setError('No tienes permiso para publicar')
-      } else {
-        setError(`No se ha podido publicar: ${error.message}`)
-      }
+      setError(mensajeError(error, 'publicar'))
       return
     }
 

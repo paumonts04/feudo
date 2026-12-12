@@ -1,18 +1,19 @@
+// Estructura común de las pantallas con sesión: barra de navegación, avisos y contenido.
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabaseClient'
+import { mensajeError } from '../utils/errores'
 
-// Estructura común de las pantallas con sesión: barra de navegación y contenido.
 export function Layout() {
-  const { perfil, errorPerfil } = useAuth()
+  const { perfil, errorPerfil, esModerador } = useAuth()
   const [error, setError] = useState('')
 
   // Al cerrar sesión, RutaProtegida redirige sola a "/login".
   async function cerrarSesion() {
     setError('')
     const { error } = await supabase.auth.signOut()
-    if (error) setError(`No se ha podido cerrar la sesión: ${error.message}`)
+    if (error) setError(mensajeError(error, 'cerrar la sesión'))
   }
 
   return (
@@ -27,9 +28,7 @@ export function Layout() {
             </NavLink>
             <NavLink to="/actividades">Actividades</NavLink>
             {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
-            {(perfil?.rol === 'MODERADOR' || perfil?.rol === 'ADMIN') && (
-              <NavLink to="/admin">Usuarios</NavLink>
-            )}
+            {esModerador && <NavLink to="/admin">Usuarios</NavLink>}
           </div>
 
           <div className="usuario">

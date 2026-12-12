@@ -1,3 +1,4 @@
+// Menú de acciones de un post o comentario (borrar, ocultar/mostrar y banear al autor).
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { cambiarBaneo } from '../services/userManager'
@@ -6,7 +7,7 @@ import { MenuAcciones } from './MenuAcciones'
 // Tiempo que se muestra el aviso de éxito tras banear o desbanear.
 const DURACION_AVISO_MS = 4000
 
-// Menú de acciones de un post o comentario. Reutilizable para los dos:
+// Reutilizable para posts y comentarios:
 // - elemento: { usuario_id, oculto, autor: { id, nombre, rol, baneado } }
 // - esPost: cambia el texto de la confirmación al borrar.
 // - onBorrar() y onCambiarVisibilidad(oculto): hacen la llamada y devuelven { error }.
@@ -20,7 +21,7 @@ export function AccionesContenido({
   onCambiarVisibilidad,
   onBaneoCambiado,
 }) {
-  const { perfil } = useAuth()
+  const { perfil, esModerador, esAdmin } = useAuth()
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
@@ -36,12 +37,11 @@ export function AccionesContenido({
 
   const autor = elemento.autor
   const esPropio = elemento.usuario_id === perfil.id
-  const esModeracion = perfil.rol === 'MODERADOR' || perfil.rol === 'ADMIN'
-  // Mismas reglas que la función cambiar_baneo.
+  // Mismas reglas que la función cambiar_baneo: un ADMIN banea a cualquiera menos
+  // a sí mismo; un MODERADOR, solo a rol USUARIO.
   const puedeBanear =
     autor != null &&
-    ((perfil.rol === 'ADMIN' && autor.id !== perfil.id) ||
-      (perfil.rol === 'MODERADOR' && autor.rol === 'USUARIO'))
+    (esAdmin ? autor.id !== perfil.id : esModerador && autor.rol === 'USUARIO')
 
   // Ejecuta una llamada que devuelve { error } y muestra el error si lo hay.
   async function ejecutar(llamada) {
@@ -85,7 +85,7 @@ export function AccionesContenido({
   if (esPropio) {
     acciones.push({ etiqueta: 'Borrar', alHacer: borrar, peligro: true })
   }
-  if (esModeracion) {
+  if (esModerador) {
     acciones.push({
       etiqueta: elemento.oculto ? 'Mostrar' : 'Ocultar',
       alHacer: alternarVisibilidad,

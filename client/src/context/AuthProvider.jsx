@@ -1,27 +1,39 @@
-import { useEffect, useState } from 'react'
+// Proveedor de autenticación: mantiene la sesión de Supabase Auth y el perfil del
+// usuario, y los comparte con toda la app (se leen con useAuth()).
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { AuthContext } from './AuthContext'
 
-// Envuelve la app y mantiene la sesión sincronizada con Supabase Auth.
 export function AuthProvider({ children }) {
-  // Sesión actual de Supabase (null si no hay usuario conectado).
   const [sesion, setSesion] = useState(null)
-  // true mientras Supabase recupera la sesión guardada en el navegador.
-  const [cargandoSesion, setCargandoSesion] = useState(true)
-  // Última respuesta de la consulta del perfil, junto al id del usuario al que pertenece.
-  const [resultadoPerfil, setResultadoPerfil] = useState(null)
+  const [perfil, setPerfil] = useState(null)
+  const [errorPerfil, setErrorPerfil] = useState(null)
+  // true hasta tener la sesión y, si hay usuario, su perfil: así las rutas no se
+  // muestran con datos a medias.
+  const [cargando, setCargando] = useState(true)
+  // Id del usuario cuyo perfil se consultó por última vez (haya ido bien o no).
+  // Es una referencia y no un estado porque solo se lee en el callback de Supabase.
+  const usuarioDelPerfil = useRef(null)
 
   useEffect(() => {
     // Supabase avisa de la sesión inicial y de cada cambio (login, logout, renovación del token).
     // Aquí no se consulta Supabase: hacerlo dentro de este callback puede bloquear el cliente.
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
       setSesion(nuevaSesion)
-      setCargandoSesion(false)
-      // Al cerrar sesión se descarta el perfil anterior.
-      if (!nuevaSesion) setResultadoPerfil(null)
+      if (!nuevaSesion) {
+        usuarioDelPerfil.current = null
+        setPerfil(null)
+        setErrorPerfil(null)
+        setCargando(false)
+      } else if (nuevaSesion.user.id !== usuarioDelPerfil.current) {
+        // Usuario distinto: se descarta el perfil anterior y el efecto de abajo carga el suyo.
+        // Si solo se renueva el token, el perfil no cambia y no se vuelve a cargar.
+        setPerfil(null)
+        setErrorPerfil(null)
+        setCargando(true)
+      }
     })
 
-    // Deja de escuchar al desmontar el componente.
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -41,7 +53,10 @@ export function AuthProvider({ children }) {
       .single()
       .then(({ data, error }) => {
         if (ignorar) return
-        setResultadoPerfil({ usuarioId, perfil: error ? null : data, error: error ?? null })
+        usuarioDelPerfil.current = usuarioId
+        setPerfil(error ? null : data)
+        setErrorPerfil(error ?? null)
+        setCargando(false)
       })
 
     return () => {
@@ -49,15 +64,14 @@ export function AuthProvider({ children }) {
     }
   }, [usuarioId])
 
-  // Solo vale la respuesta que corresponde al usuario actual.
-  const perfilAlDia = usuarioId !== null && resultadoPerfil?.usuarioId === usuarioId
-  const perfil = perfilAlDia ? resultadoPerfil.perfil : null
-  const errorPerfil = perfilAlDia ? resultadoPerfil.error : null
-  // Se espera a la sesión y, si hay usuario, también a su perfil.
-  const cargando = cargandoSesion || (usuarioId !== null && !perfilAlDia)
+  // Solo para decidir qué se muestra: los permisos reales los comprueba la base de datos.
+  const esAdmin = perfil?.rol === 'ADMIN'
+  const esModerador = esAdmin || perfil?.rol === 'MODERADOR'
 
   return (
-    <AuthContext.Provider value={{ sesion, perfil, errorPerfil, cargando }}>
+    <AuthContext.Provider
+      value={{ sesion, perfil, errorPerfil, cargando, esModerador, esAdmin }}
+    >
       {children}
     </AuthContext.Provider>
   )

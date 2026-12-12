@@ -1,16 +1,17 @@
+// Página de inicio de sesión con email y contraseña.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { mensajeError } from '../utils/errores'
 
 // Traduce los errores de Supabase Auth a mensajes en español.
 function traducirError(error) {
   if (error.code === 'invalid_credentials' || error.message === 'Invalid login credentials') {
     return 'Email o contraseña incorrectos'
   }
-  return `No se ha podido iniciar sesión: ${error.message}`
+  return mensajeError(error, 'iniciar sesión')
 }
 
-// Página de inicio de sesión con email y contraseña.
 export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

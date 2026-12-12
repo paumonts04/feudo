@@ -18,7 +18,13 @@ Lee primero el `AGENTS.md` de la raíz.
   - `VITE_SUPABASE_PUBLISHABLE_KEY`
 - La sesión y el perfil se leen con `useAuth()` (`src/context/useAuth.js`), que devuelve
   `sesion`, `perfil`, `errorPerfil` y `cargando`. **No vuelvas a consultar el perfil** en
-  cada página.
+  cada página. `cargando` es `true` hasta tener la sesión y, si hay usuario, su perfil.
+- Para decidir qué mostrar según el rol, usa `esModerador` (MODERADOR o ADMIN) y `esAdmin`
+  (ADMIN), también de `useAuth()`. No repitas `perfil.rol === ...` en los componentes.
+  Son solo para la interfaz: los permisos reales los comprueba la base de datos.
+- Los errores de Supabase se traducen con `mensajeError(error, accion)`
+  (`src/utils/errores.js`): "No tienes permiso para {accion}" si lo rechaza RLS y
+  "No se ha podido {accion}: {mensaje}" en otro caso.
 
 ## Datos disponibles (resumen; detalle en `database/AGENTS.md`)
 | Tabla | Columnas |
@@ -62,7 +68,8 @@ La interfaz debe avisarles y ocultar esos botones.
 | LoginManager | `supabase.auth` |
 | ForumManager | `src/services/forumManager.js` |
 | UserManager | `src/services/userManager.js` |
-| Mapa | `src/pages/Actividades.jsx` (lista), `src/pages/DetalleActividad.jsx` (detalle) + `src/components/MapaRuta.jsx` |
+| Mapa | `src/pages/Actividades.jsx` (lista, con `src/components/SubirGpx.jsx` y `src/components/TarjetaActividad.jsx`), `src/pages/DetalleActividad.jsx` (detalle) + `src/components/MapaRuta.jsx` y `src/components/ChipsRuta.jsx` |
+| CommentList | `src/components/Comentarios.jsx` (lista), con `Comentario.jsx` y `FormularioComentario.jsx` |
 | Lectura de GPX | `src/services/gpx.js` |
 | Rutas | `src/services/rutaManager.js` |
 | MainPage, Forum, AdminPanel | Componentes/páginas de React |

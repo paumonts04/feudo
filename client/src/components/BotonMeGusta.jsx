@@ -1,8 +1,9 @@
+// Botón de me gusta de un post: contador y estado del usuario actual.
 import { useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { darMeGusta, quitarMeGusta } from '../services/forumManager'
+import { mensajeError } from '../utils/errores'
 
-// Botón de me gusta de un post: contador y estado del usuario actual.
 export function BotonMeGusta({ postId, meGustaIniciales }) {
   const { sesion, perfil } = useAuth()
   const usuarioId = sesion?.user.id
@@ -33,11 +34,7 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
       // ya existía (desde otra pestaña o por un doble clic). No es un error para el
       // usuario: se marca como dado igual que si la inserción hubiera ido bien.
       if (error && error.code !== '23505') {
-        setError(
-          error.message.includes('row-level security')
-            ? 'No tienes permiso para dar me gusta'
-            : `No se ha podido dar me gusta: ${error.message}`,
-        )
+        setError(mensajeError(error, 'dar me gusta'))
         return
       }
       setMeGusta((lista) => [...lista, { usuario_id: usuarioId }])
