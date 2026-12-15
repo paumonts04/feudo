@@ -205,3 +205,10 @@ lento. La versión simplificada basta para una miniatura.
 
 **Descartado:** cargar todos los puntos en la lista; generar imágenes estáticas del mapa
 (necesitaría un servicio externo).
+
+### Despliegue en Vercel
+**Qué:** `client/vercel.json` redirige todas las rutas a `index.html`.
+
+**Por qué:** la web es una SPA; sin esta regla, recargar o abrir directamente una URL como
+`/actividades/123` daría 404 en Vercel, porque ese archivo no existe. Así React Router
+decide qué pantalla mostrar.
