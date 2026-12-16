@@ -1,16 +1,12 @@
-// Tarjeta de una actividad en la lista: miniatura del mapa y datos.
-// Toda la tarjeta es un enlace al detalle.
 import { Link } from 'react-router-dom'
 import { ChipsRuta } from './ChipsRuta'
 import { MapaRuta } from './MapaRuta'
 
 export function TarjetaActividad({ ruta }) {
-  // Fecha de la carrera si el GPX la tiene; si no, la de subida.
   const fecha = ruta.fecha_inicio ?? ruta.fecha_subida
 
   return (
     <Link to={`/actividades/${ruta.id}`} className="tarjeta-actividad">
-      {/* Decorativa para lectores de pantalla: el enlace ya se describe con su texto */}
       <div className="miniatura" aria-hidden="true">
         {ruta.vista_previa ? (
           <MapaRuta

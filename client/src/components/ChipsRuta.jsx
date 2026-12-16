@@ -1,7 +1,3 @@
-// Datos de una ruta como chips: distancia, desnivel, duración y territorio.
-// - areaM2: lo calcula la base de datos al guardar (null si la ruta no está cerrada).
-// - guardada = false: avisa de que el territorio aún no se ha calculado.
-// - compacta: textos cortos para las tarjetas de la lista de actividades.
 import {
   formatearArea,
   formatearDesnivel,

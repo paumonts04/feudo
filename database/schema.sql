@@ -1,25 +1,9 @@
--- =========================================================
--- Feudo · Esquema de la base de datos (Supabase / PostgreSQL)
--- Ejecutar en orden sobre una base de datos vacía.
--- =========================================================
-
-
--- ---------------------------------------------------------
--- Extensiones
--- ---------------------------------------------------------
--- PostGIS: territorio de las rutas (sección 14).
 create extension if not exists postgis with schema extensions;
 
 
--- ---------------------------------------------------------
--- 1. Tipo enumerado de roles
--- ---------------------------------------------------------
 create type public.rol as enum ('USUARIO', 'MODERADOR', 'ADMIN');
 
 
--- ---------------------------------------------------------
--- 2. Perfiles (amplía auth.users de Supabase Auth)
--- ---------------------------------------------------------
 create table public.perfiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nombre text not null unique check (char_length(nombre) between 3 and 30),
@@ -31,9 +15,6 @@ create table public.perfiles (
 alter table public.perfiles enable row level security;
 
 
--- ---------------------------------------------------------
--- 3. Trigger: crea el perfil al registrarse un usuario
--- ---------------------------------------------------------
 create function public.crear_perfil()
 returns trigger
 language plpgsql
@@ -52,9 +33,6 @@ create trigger al_registrarse
   for each row execute function public.crear_perfil();
 
 
--- ---------------------------------------------------------
--- 4. Funciones auxiliares de permisos
--- ---------------------------------------------------------
 create function public.rol_actual()
 returns public.rol
 language sql
@@ -79,9 +57,6 @@ as $$
 $$;
 
 
--- ---------------------------------------------------------
--- 5. Políticas RLS de perfiles
--- ---------------------------------------------------------
 create policy "Perfiles visibles para usuarios autenticados"
 on public.perfiles
 for select
@@ -89,9 +64,6 @@ to authenticated
 using (true);
 
 
--- ---------------------------------------------------------
--- 6. Posts
--- ---------------------------------------------------------
 create table public.posts (
   id bigint generated always as identity primary key,
   usuario_id uuid not null default auth.uid() references public.perfiles(id) on delete cascade,
@@ -104,7 +76,6 @@ create index posts_fecha_idx on public.posts (fecha desc);
 
 alter table public.posts enable row level security;
 
--- El autor sigue viendo lo suyo aunque esté oculto, para saber que se ha moderado.
 create policy "Ver posts visibles, los propios, o todos si eres moderador o admin"
 on public.posts
 for select
@@ -124,7 +95,6 @@ with check (
   and not public.esta_baneado()
 );
 
--- El autor puede borrar su post; comentarios y me gusta se borran en cascada.
 create policy "Borrar tus propios posts"
 on public.posts
 for delete
@@ -132,9 +102,6 @@ to authenticated
 using (usuario_id = auth.uid());
 
 
--- ---------------------------------------------------------
--- 7. Comentarios
--- ---------------------------------------------------------
 create table public.comentarios (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
@@ -148,7 +115,6 @@ create index comentarios_post_id_idx on public.comentarios (post_id);
 
 alter table public.comentarios enable row level security;
 
--- El autor sigue viendo lo suyo aunque esté oculto, para saber que se ha moderado.
 create policy "Ver comentarios visibles, los propios, o todos si eres moderador o admin"
 on public.comentarios
 for select
@@ -175,9 +141,6 @@ to authenticated
 using (usuario_id = auth.uid());
 
 
--- ---------------------------------------------------------
--- 8. Me gusta
--- ---------------------------------------------------------
 create table public.me_gusta (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
@@ -213,9 +176,6 @@ using (
 );
 
 
--- ---------------------------------------------------------
--- 9. Funciones de moderación (MODERADOR y ADMIN)
--- ---------------------------------------------------------
 create function public.cambiar_visibilidad_post(p_post_id bigint, p_oculto boolean)
 returns void
 language plpgsql
@@ -257,11 +217,6 @@ end;
 $$;
 
 
--- ---------------------------------------------------------
--- 10. Funciones de administración
---     cambiar_baneo: MODERADOR (solo sobre USUARIO) y ADMIN (sobre
---     cualquiera menos sí mismo). cambiar_rol: solo ADMIN.
--- ---------------------------------------------------------
 create function public.cambiar_baneo(p_usuario_id uuid, p_baneado boolean)
 returns void
 language plpgsql
@@ -318,17 +273,6 @@ end;
 $$;
 
 
--- ---------------------------------------------------------
--- 11. Primer administrador (ejecutar a mano tras registrarse)
--- ---------------------------------------------------------
--- update public.perfiles set rol = 'ADMIN' where nombre = 'NOMBRE_DEL_USUARIO';
-
--- ---------------------------------------------------------
--- 12. Rutas (GPX procesados en el cliente)
---     archivo: ruta en Storage "<usuario_id>/<nombre>.gpx".
---     puntos: [[lat, lon, ele], ...]. Solo lo propio; el baneo no afecta.
---     vista_previa: unos 100 puntos de la ruta, mismo formato, para las miniaturas.
--- ---------------------------------------------------------
 create table public.rutas (
   id bigint generated always as identity primary key,
   usuario_id uuid not null default auth.uid() references public.perfiles(id) on delete cascade,
@@ -341,7 +285,6 @@ create table public.rutas (
   duracion_s integer check (duracion_s >= 0),
   puntos jsonb not null,
   vista_previa jsonb,
-  -- Calculadas por el trigger al_guardar_ruta (sección 14); null si no está cerrada.
   territorio extensions.geometry(MultiPolygon, 4326),
   area_m2 double precision check (area_m2 >= 0)
 );
@@ -354,7 +297,6 @@ create policy "Ver tus propias rutas"
 on public.rutas for select to authenticated
 using (usuario_id = auth.uid());
 
--- La fila debe apuntar a un archivo de la carpeta del propio usuario.
 create policy "Guardar rutas propias en tu carpeta"
 on public.rutas for insert to authenticated
 with check (
@@ -367,10 +309,6 @@ on public.rutas for delete to authenticated
 using (usuario_id = auth.uid());
 
 
--- ---------------------------------------------------------
--- 13. Storage: bucket privado gpx (máximo 5 MB por archivo)
---     Cada usuario solo accede a su carpeta "<usuario_id>/".
--- ---------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('gpx', 'gpx', false, 5242880);
 
@@ -387,12 +325,6 @@ on storage.objects for delete to authenticated
 using (bucket_id = 'gpx' and (storage.foldername(name))[1] = auth.uid()::text);
 
 
--- ---------------------------------------------------------
--- 14. Territorio de las rutas (PostGIS)
---     Al insertar una ruta cerrada (final a 50 m o menos del inicio), calcula
---     el polígono que encierra (territorio) y su área en m² (area_m2).
---     Lo que envíe el cliente en esas columnas se sobrescribe.
--- ---------------------------------------------------------
 create function public.calcular_territorio()
 returns trigger
 language plpgsql
@@ -402,11 +334,9 @@ declare
   v_linea extensions.geometry;
   v_poligono extensions.geometry;
 begin
-  -- Nunca se confía en lo que envíe el cliente
   new.territorio := null;
   new.area_m2 := null;
 
-  -- Línea a partir de los puntos [[lat, lon, ele], ...] (PostGIS usa lon, lat)
   select extensions.st_makeline(
            extensions.st_setsrid(
              extensions.st_makepoint((p->>1)::float8, (p->>0)::float8), 4326)
@@ -418,14 +348,12 @@ begin
     return new;
   end if;
 
-  -- Ruta cerrada: termina a 50 m o menos de donde empezó
   if extensions.st_distance(
        extensions.st_startpoint(v_linea)::extensions.geography,
        extensions.st_endpoint(v_linea)::extensions.geography) > 50 then
     return new;
   end if;
 
-  -- Cierra el anillo, repara las autointersecciones y se queda con los polígonos
   v_poligono := extensions.st_collectionextract(
     extensions.st_makevalid(
       extensions.st_makepolygon(
@@ -436,7 +364,6 @@ begin
   end if;
 
   new.territorio := extensions.st_multi(v_poligono);
-  -- Área real en m² sobre la superficie terrestre (geography)
   new.area_m2 := extensions.st_area(new.territorio::extensions.geography);
   return new;
 end;

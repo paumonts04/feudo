@@ -1,9 +1,7 @@
-// Panel de usuarios (MODERADOR y ADMIN): lista con su rol y estado de baneo.
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { cambiarBaneo, cambiarRol, listarUsuarios } from '../services/userManager'
 
-// Mismos valores que el enum rol de la base de datos.
 const ROLES = ['USUARIO', 'MODERADOR', 'ADMIN']
 
 export function Admin() {
@@ -13,7 +11,6 @@ export function Admin() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    // Evita actualizar el estado si la página se desmonta antes de la respuesta.
     let ignorar = false
 
     listarUsuarios().then(({ data, error }) => {
@@ -28,7 +25,6 @@ export function Admin() {
     }
   }, [])
 
-  // Sustituye en la lista la fila del usuario que ha cambiado.
   function actualizarUsuario(id, cambios) {
     setUsuarios((lista) =>
       lista.map((u) => (u.id === id ? { ...u, ...cambios } : u)),
@@ -45,7 +41,6 @@ export function Admin() {
       )}
 
       {usuarios.length > 0 && (
-        // El contenedor permite scroll horizontal en pantallas estrechas.
         <div className="tabla-contenedor">
           <table className="tabla">
             <thead>
@@ -74,18 +69,15 @@ export function Admin() {
   )
 }
 
-// Fila de un usuario, con su propio estado de espera y de error.
 function FilaUsuario({ usuario, esPropio, esAdmin, onActualizado }) {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
-  // Llama a la función SQL y, si va bien, actualiza la fila en la lista.
   async function ejecutar(llamada, cambios) {
     setError('')
     setEnviando(true)
     const { error } = await llamada()
     setEnviando(false)
-    // La función SQL lanza sus mensajes en español.
     if (error) setError(error.message)
     else onActualizado(usuario.id, cambios)
   }
@@ -100,11 +92,8 @@ function FilaUsuario({ usuario, esPropio, esAdmin, onActualizado }) {
     ejecutar(() => cambiarBaneo(usuario.id, baneado), { baneado })
   }
 
-  // La propia fila va desactivada: la base de datos tampoco permite modificarse a uno mismo.
   const desactivado = esPropio || enviando
 
-  // Mismas reglas que la función SQL cambiar_baneo (solo experiencia de usuario):
-  // un ADMIN banea a cualquiera menos a sí mismo; un MODERADOR, solo a rol USUARIO.
   const puedeBanear = esAdmin ? !esPropio : usuario.rol === 'USUARIO'
 
   return (
@@ -115,7 +104,6 @@ function FilaUsuario({ usuario, esPropio, esAdmin, onActualizado }) {
       </td>
       <td>{new Date(usuario.fecha_registro).toLocaleString('es-ES')}</td>
       <td>
-        {/* Cambiar roles es solo del ADMIN: el MODERADOR ve el rol como texto */}
         {esAdmin ? (
           <select
             value={usuario.rol}

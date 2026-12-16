@@ -1,5 +1,3 @@
-// CommentList del diagrama: comentarios de un post, cargados al abrirlos, con el
-// formulario para comentar. Mantiene la lista y el total al comentar, borrar y moderar.
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import {
@@ -14,16 +12,12 @@ export function Comentarios({ postId, totalInicial }) {
   const { perfil } = useAuth()
   const [abierto, setAbierto] = useState(false)
   const [total, setTotal] = useState(totalInicial ?? 0)
-  // null = todavía no cargados.
   const [comentarios, setComentarios] = useState(null)
   const [errorCarga, setErrorCarga] = useState('')
-  // Texto del formulario: aquí y no en el formulario para conservarlo al plegar.
   const [borrador, setBorrador] = useState('')
 
-  // Carga los comentarios la primera vez que se abren.
   useEffect(() => {
     if (!abierto || comentarios !== null) return
-    // Evita actualizar el estado si se desmonta antes de la respuesta.
     let ignorar = false
 
     obtenerComentarios(postId).then(({ data, error }) => {
@@ -41,7 +35,6 @@ export function Comentarios({ postId, totalInicial }) {
   }, [abierto, comentarios, postId])
 
   function alternar() {
-    // Al reabrir tras un fallo de carga, se reintenta.
     setErrorCarga('')
     setAbierto((valor) => !valor)
   }
@@ -51,7 +44,6 @@ export function Comentarios({ postId, totalInicial }) {
     setTotal((n) => n + 1)
   }
 
-  // Cambia la visibilidad de un comentario y, si sale bien, actualiza solo ese.
   async function moderarComentario(comentarioId, oculto) {
     const { error } = await cambiarVisibilidadComentario(comentarioId, oculto)
     if (!error) {
@@ -62,7 +54,6 @@ export function Comentarios({ postId, totalInicial }) {
     return { error }
   }
 
-  // Borra un comentario propio y lo quita de la lista.
   async function borrar(comentarioId) {
     const { error } = await borrarComentario(comentarioId)
     if (!error) {
@@ -72,7 +63,6 @@ export function Comentarios({ postId, totalInicial }) {
     return { error }
   }
 
-  // Tras banear o desbanear, actualiza al autor en todos sus comentarios de la lista.
   function alCambiarBaneo(autorId, baneado) {
     setComentarios((lista) =>
       lista.map((c) =>
@@ -108,7 +98,6 @@ export function Comentarios({ postId, totalInicial }) {
             />
           ))}
 
-          {/* Solo experiencia de usuario: RLS ya impide comentar a los baneados */}
           {perfil && !perfil.baneado && (
             <FormularioComentario
               postId={postId}

@@ -7,9 +7,7 @@ import { AuthProvider } from './context/AuthProvider'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {/* Gestiona la navegación entre pantallas con URLs propias */}
     <BrowserRouter>
-      {/* Comparte la sesión del usuario con toda la app */}
       <AuthProvider>
         <App />
       </AuthProvider>

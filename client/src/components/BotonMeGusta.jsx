@@ -1,4 +1,3 @@
-// Botón de me gusta de un post: contador y estado del usuario actual.
 import { useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { darMeGusta, quitarMeGusta } from '../services/forumManager'
@@ -21,7 +20,6 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
     if (leDiste) {
       const { data, error } = await quitarMeGusta(postId, usuarioId)
       setEnviando(false)
-      // Cero filas borradas: RLS no lo ha permitido (por ejemplo, por baneo).
       if (error || data.length === 0) {
         setError('No se ha podido quitar el me gusta')
         return
@@ -30,9 +28,6 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
     } else {
       const { error } = await darMeGusta(postId)
       setEnviando(false)
-      // 23505 = clave duplicada: el unique (post_id, usuario_id) indica que ese me gusta
-      // ya existía (desde otra pestaña o por un doble clic). No es un error para el
-      // usuario: se marca como dado igual que si la inserción hubiera ido bien.
       if (error && error.code !== '23505') {
         setError(mensajeError(error, 'dar me gusta'))
         return
@@ -47,7 +42,6 @@ export function BotonMeGusta({ postId, meGustaIniciales }) {
         type="button"
         className="boton-me-gusta"
         onClick={alternar}
-        // Solo experiencia de usuario: RLS ya lo impide a los baneados.
         disabled={enviando || !usuarioId || perfil?.baneado}
         aria-pressed={leDiste}
         aria-label={`${leDiste ? 'Quitar me gusta' : 'Me gusta'} (${total})`}

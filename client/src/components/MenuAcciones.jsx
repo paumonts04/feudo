@@ -1,8 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-// Botón "⋯" que despliega un menú de acciones.
-// acciones: [{ etiqueta, alHacer, peligro }]. Si no hay ninguna, no se muestra.
-// Se cierra al elegir una opción, al hacer clic fuera y con Escape.
 export function MenuAcciones({ acciones, desactivado = false }) {
   const [abierto, setAbierto] = useState(false)
   const contenedor = useRef(null)
@@ -12,7 +9,6 @@ export function MenuAcciones({ acciones, desactivado = false }) {
   useEffect(() => {
     if (!abierto) return
 
-    // Al abrir, el foco pasa a la primera opción para poder usar el teclado.
     contenedor.current?.querySelector('[role="menuitem"]')?.focus()
 
     function alPulsarFuera(evento) {

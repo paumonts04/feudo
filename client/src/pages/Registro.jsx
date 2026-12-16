@@ -1,15 +1,12 @@
-// Página de registro: crea la cuenta en Supabase Auth enviando el nombre en los metadatos.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { mensajeError } from '../utils/errores'
 
-// Traduce los errores de Supabase Auth a mensajes en español.
 function traducirError(error) {
   if (error.code === 'user_already_exists' || error.message === 'User already registered') {
     return 'Ya existe una cuenta con ese email'
   }
-  // El trigger crear_perfil() cancela el alta si el nombre está repetido o no es válido.
   if (error.message === 'Database error saving new user') {
     return 'Ese nombre de usuario ya está en uso o no es válido'
   }
@@ -22,14 +19,12 @@ export function Registro() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
-  // true si la cuenta se creó pero falta confirmar el email.
   const [pendienteConfirmar, setPendienteConfirmar] = useState(false)
 
   async function manejarEnvio(evento) {
     evento.preventDefault()
     setError('')
 
-    // Validación solo para dar feedback rápido: la regla real está en la base de datos.
     const nombreLimpio = nombre.trim()
     if (nombreLimpio.length < 3 || nombreLimpio.length > 30) {
       setError('El nombre debe tener entre 3 y 30 caracteres')
@@ -52,7 +47,6 @@ export function Registro() {
       setError(traducirError(error))
       return
     }
-    // Con sesión, RutaInvitado redirige sola a "/". Sin sesión, falta confirmar el email.
     if (!data.session) setPendienteConfirmar(true)
   }
 

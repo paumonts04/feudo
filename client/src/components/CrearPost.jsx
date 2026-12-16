@@ -1,9 +1,7 @@
-// Formulario para publicar un post. Avisa al padre con onPublicado(post).
 import { useState } from 'react'
 import { crearPost } from '../services/forumManager'
 import { mensajeError } from '../utils/errores'
 
-// Mismo límite que el CHECK de la tabla posts.
 const MAX_CARACTERES = 2000
 
 export function CrearPost({ onPublicado }) {
