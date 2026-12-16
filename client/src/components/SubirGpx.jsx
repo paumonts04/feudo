@@ -1,5 +1,3 @@
-// Formulario para subir un GPX: lo lee, muestra la vista previa y lo guarda.
-// onGuardada(ruta) recibe la fila guardada.
 import { useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { calcularEstadisticas, leerGpx } from '../services/gpx'
@@ -8,12 +6,10 @@ import { mensajeError } from '../utils/errores'
 import { ChipsRuta } from './ChipsRuta'
 import { MapaRuta } from './MapaRuta'
 
-// Mismo límite que el CHECK de la tabla rutas.
 const MAX_NOMBRE = 100
 
 export function SubirGpx({ onGuardada }) {
   const { sesion } = useAuth()
-  // GPX leído pero sin guardar: { archivo (File), datos }.
   const [pendiente, setPendiente] = useState(null)
   const [nombre, setNombre] = useState('')
   const [errorArchivo, setErrorArchivo] = useState('')
@@ -31,7 +27,6 @@ export function SubirGpx({ onGuardada }) {
       const gpx = leerGpx(await archivo.text())
       const datos = {
         ...gpx,
-        // Sin <name>, se usa el nombre del archivo sin la extensión.
         nombre: (gpx.nombre ?? archivo.name.replace(/\.gpx$/i, '')).slice(0, MAX_NOMBRE),
         ...calcularEstadisticas(gpx.puntos),
       }
@@ -55,8 +50,6 @@ export function SubirGpx({ onGuardada }) {
     setGuardando(false)
 
     if (error) {
-      // Sin mensajeError: el mensaje original de Supabase se muestra tal cual, también
-      // cuando es un rechazo de RLS de Storage.
       setErrorGuardar(`No se ha podido guardar la ruta: ${error.message}`)
       return
     }

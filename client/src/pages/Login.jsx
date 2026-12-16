@@ -1,10 +1,8 @@
-// Página de inicio de sesión con email y contraseña.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { mensajeError } from '../utils/errores'
 
-// Traduce los errores de Supabase Auth a mensajes en español.
 function traducirError(error) {
   if (error.code === 'invalid_credentials' || error.message === 'Invalid login credentials') {
     return 'Email o contraseña incorrectos'
@@ -26,7 +24,6 @@ export function Login() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setEnviando(false)
 
-    // Si va bien no se navega aquí: RutaInvitado redirige a "/" al cambiar la sesión.
     if (error) setError(traducirError(error))
   }
 

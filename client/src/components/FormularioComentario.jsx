@@ -1,11 +1,7 @@
-// Formulario para comentar un post. Avisa al padre con onComentado(comentario).
-// El texto lo guarda el padre (texto y onCambiarTexto) para no perder el borrador
-// al plegar y desplegar los comentarios.
 import { useState } from 'react'
 import { crearComentario } from '../services/forumManager'
 import { mensajeError } from '../utils/errores'
 
-// Mismo límite que el CHECK de la tabla comentarios.
 const MAX_CARACTERES = 1000
 
 export function FormularioComentario({ postId, texto, onCambiarTexto, onComentado }) {

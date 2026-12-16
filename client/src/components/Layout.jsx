@@ -1,4 +1,3 @@
-// Estructura común de las pantallas con sesión: barra de navegación, avisos y contenido.
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -9,7 +8,6 @@ export function Layout() {
   const { perfil, errorPerfil, esModerador } = useAuth()
   const [error, setError] = useState('')
 
-  // Al cerrar sesión, RutaProtegida redirige sola a "/login".
   async function cerrarSesion() {
     setError('')
     const { error } = await supabase.auth.signOut()
@@ -22,12 +20,10 @@ export function Layout() {
         <nav className="barra">
           <span className="titulo">Feudo</span>
           <div className="barra-enlaces">
-            {/* "end" evita que "/" quede activo en todas las rutas */}
             <NavLink to="/" end>
               Foro
             </NavLink>
             <NavLink to="/actividades">Actividades</NavLink>
-            {/* Solo experiencia de usuario: el rol real lo comprueba la base de datos */}
             {esModerador && <NavLink to="/admin">Usuarios</NavLink>}
           </div>
 

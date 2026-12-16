@@ -1,12 +1,4 @@
-/* =========================================================
-   Feudo · Estilos globales
-   CSS propio, sin frameworks. Los colores, espacios y bordes
-   se definen una sola vez como variables en :root.
-   ========================================================= */
-
-/* ---------- Variables ---------- */
 :root {
-  /* Colores */
   --color-principal: #1f5f3a;
   --color-principal-oscuro: #164a2c;
   --color-acento: #f07c1e;
@@ -22,20 +14,17 @@
   --color-acento-fondo: #fff1e3;
   --color-me-gusta: #e0245e;
 
-  /* Espacios */
   --espacio-1: 4px;
   --espacio-2: 8px;
   --espacio-3: 16px;
   --espacio-4: 24px;
   --espacio-5: 32px;
 
-  /* Bordes, sombras y fuente */
   --radio: 8px;
   --sombra: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* ---------- Base ---------- */
 *,
 *::before,
 *::after {
@@ -60,8 +49,6 @@ h3 {
   line-height: 1.2;
 }
 
-/* ---------- Botones ---------- */
-/* .boton: acción principal (fondo verde) */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -83,7 +70,6 @@ h3 {
   border-color: var(--color-principal-oscuro);
 }
 
-/* .boton-secundario: acción secundaria (solo borde) */
 .boton-secundario {
   background: transparent;
   color: var(--color-principal);
@@ -94,7 +80,6 @@ h3 {
   color: var(--color-principal-oscuro);
 }
 
-/* .boton-peligro: acciones destructivas (Borrar, Banear) */
 .boton-peligro {
   background: var(--color-error);
   border-color: var(--color-error);
@@ -105,7 +90,6 @@ h3 {
   border-color: #a93226;
 }
 
-/* Variantes de tamaño */
 .boton-pequeno {
   padding: var(--espacio-1) var(--espacio-2);
   font-size: 0.875rem;
@@ -115,7 +99,6 @@ h3 {
   width: 100%;
 }
 
-/* Foco visible con teclado en todos los botones */
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--color-acento);
@@ -127,8 +110,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* ---------- Formularios ---------- */
-/* Label encima del campo y campos a ancho completo */
 .formulario {
   display: flex;
   flex-direction: column;
@@ -141,7 +122,6 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Campos dentro del label (login y registro) */
 .formulario label input {
   margin-top: var(--espacio-1);
 }
@@ -160,7 +140,6 @@ button:disabled {
   font-weight: normal;
 }
 
-/* Botón del input de archivo, con el aspecto de .boton-secundario */
 input[type='file']::file-selector-button {
   margin-right: var(--espacio-3);
   padding: var(--espacio-2) var(--espacio-3);
@@ -192,12 +171,10 @@ input[type='file']::file-selector-button:hover {
   box-shadow: 0 0 0 3px rgba(31, 95, 58, 0.2);
 }
 
-/* El botón del formulario no se estira a todo el ancho */
 .formulario .boton:not(.boton-ancho) {
   align-self: flex-start;
 }
 
-/* Contador de caracteres */
 .contador {
   margin: 0;
   color: var(--color-texto-secundario);
@@ -205,7 +182,6 @@ input[type='file']::file-selector-button:hover {
   text-align: right;
 }
 
-/* ---------- Avisos ---------- */
 [role='alert'] {
   margin: var(--espacio-2) 0;
   padding: var(--espacio-2) var(--espacio-3);
@@ -226,7 +202,6 @@ input[type='file']::file-selector-button:hover {
   color: var(--color-exito);
 }
 
-/* Aviso de cuenta suspendida, bajo la barra y a todo el ancho */
 .aviso-baneo[role='alert'] {
   margin: 0;
   border: none;
@@ -238,8 +213,6 @@ input[type='file']::file-selector-button:hover {
   text-align: center;
 }
 
-/* ---------- Barra de navegación ---------- */
-/* Fija arriba; por encima de las capas de Leaflet */
 .cabecera {
   position: sticky;
   top: 0;
@@ -278,13 +251,11 @@ input[type='file']::file-selector-button:hover {
   border-bottom-color: rgba(255, 255, 255, 0.5);
 }
 
-/* NavLink añade la clase "active" al enlace de la página actual */
 .barra-enlaces a.active {
   border-bottom-color: var(--color-acento);
   font-weight: 700;
 }
 
-/* El usuario y el botón de cerrar sesión, a la derecha */
 .barra .usuario {
   display: flex;
   align-items: center;
@@ -296,7 +267,6 @@ input[type='file']::file-selector-button:hover {
   font-weight: 600;
 }
 
-/* Botón secundario en blanco sobre la barra verde */
 .barra .boton-secundario {
   border-color: rgba(255, 255, 255, 0.7);
   color: #fff;
@@ -307,19 +277,16 @@ input[type='file']::file-selector-button:hover {
   color: #fff;
 }
 
-/* ---------- Contenido ---------- */
 .contenido {
   max-width: 800px;
   margin: 0 auto;
   padding: var(--espacio-4) var(--espacio-3) var(--espacio-5);
 }
 
-/* Las páginas de actividades usan más ancho */
 .contenido:has(.pagina-actividades, .pagina-detalle) {
   max-width: 1100px;
 }
 
-/* ---------- Tarjetas (posts, rutas, comentarios) ---------- */
 .tarjeta {
   margin-bottom: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-4);
@@ -329,7 +296,6 @@ input[type='file']::file-selector-button:hover {
   box-shadow: var(--sombra);
 }
 
-/* Autor en negrita y fecha en gris */
 .tarjeta-cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -343,14 +309,12 @@ input[type='file']::file-selector-button:hover {
   font-size: 0.85rem;
 }
 
-/* Respeta los saltos de línea que escribe el usuario */
 .contenido-post {
   margin: 0 0 var(--espacio-3);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Fila de botones de una tarjeta */
 .tarjeta-acciones {
   display: flex;
   flex-wrap: wrap;
@@ -362,15 +326,12 @@ input[type='file']::file-selector-button:hover {
   flex-basis: 100%;
 }
 
-/* Avisos del menú de acciones, en su propia línea bajo la cabecera */
 .tarjeta-cabecera > [role='alert'],
 .tarjeta-cabecera > .aviso-exito {
   flex-basis: 100%;
   margin: 0;
 }
 
-/* ---------- Menú de acciones "⋯" ---------- */
-/* Contenedor relativo para anclar el desplegable; arriba a la derecha de la tarjeta */
 .menu-acciones {
   position: relative;
   margin-left: auto;
@@ -394,7 +355,6 @@ input[type='file']::file-selector-button:hover {
   border-color: var(--color-borde);
 }
 
-/* Desplegable bajo el botón, alineado a su borde derecho */
 .menu-acciones-lista {
   position: absolute;
   top: calc(100% + var(--espacio-1));
@@ -441,7 +401,6 @@ input[type='file']::file-selector-button:hover {
   background: var(--color-error-fondo);
 }
 
-/* Insignia "Oculto" */
 .etiqueta-oculto {
   padding: 0 var(--espacio-2);
   border-radius: 999px;
@@ -453,7 +412,6 @@ input[type='file']::file-selector-button:hover {
   letter-spacing: 0.03em;
 }
 
-/* Botón de me gusta discreto */
 .boton-me-gusta {
   padding: var(--espacio-1) var(--espacio-2);
   border: 1px solid transparent;
@@ -473,7 +431,6 @@ input[type='file']::file-selector-button:hover {
   font-weight: 700;
 }
 
-/* Comentarios de un post */
 .comentarios {
   margin-top: var(--espacio-3);
   padding-top: var(--espacio-3);
@@ -497,7 +454,6 @@ input[type='file']::file-selector-button:hover {
   margin: var(--espacio-3) 0 0;
 }
 
-/* ---------- Login y registro ---------- */
 .auth {
   display: flex;
   justify-content: center;
@@ -536,8 +492,6 @@ input[type='file']::file-selector-button:hover {
   text-align: center;
 }
 
-/* ---------- Tabla del panel de usuarios ---------- */
-/* Scroll horizontal si no cabe (móvil) */
 .tabla-contenedor {
   overflow-x: auto;
   border: 1px solid var(--color-borde);
@@ -584,7 +538,6 @@ input[type='file']::file-selector-button:hover {
   font: inherit;
 }
 
-/* ---------- Mapa ---------- */
 .mapa {
   height: 400px;
   margin-bottom: var(--espacio-4);
@@ -593,12 +546,10 @@ input[type='file']::file-selector-button:hover {
   box-shadow: var(--sombra);
 }
 
-/* Leaflet usa su propia fuente: se hereda la de la app */
 .leaflet-container {
   font-family: var(--fuente);
 }
 
-/* Estadísticas de una ruta como "chips" */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -618,8 +569,6 @@ input[type='file']::file-selector-button:hover {
   background: var(--color-fondo);
 }
 
-/* ---------- Actividades ---------- */
-/* Título de página con su botón principal a la derecha */
 .cabecera-pagina {
   display: flex;
   flex-wrap: wrap;
@@ -637,7 +586,6 @@ input[type='file']::file-selector-button:hover {
   height: 300px;
 }
 
-/* Cuadrícula de tarjetas: 3 columnas en pantallas anchas, 2 en medianas y 1 en móvil */
 .cuadricula-actividades {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -647,7 +595,6 @@ input[type='file']::file-selector-button:hover {
   list-style: none;
 }
 
-/* Toda la tarjeta es un enlace */
 .tarjeta-actividad {
   display: flex;
   flex-direction: column;
@@ -673,7 +620,6 @@ input[type='file']::file-selector-button:hover {
   outline-offset: 2px;
 }
 
-/* Miniatura arriba, con los bordes superiores redondeados por el overflow de la tarjeta */
 .miniatura {
   height: 150px;
   background: var(--color-borde);
@@ -688,7 +634,6 @@ input[type='file']::file-selector-button:hover {
   font-size: 0.875rem;
 }
 
-/* La miniatura ocupa todo su contenedor y no recibe el ratón: el clic va al enlace */
 .mapa.mapa-miniatura {
   height: 100%;
   margin: 0;
@@ -721,7 +666,6 @@ input[type='file']::file-selector-button:hover {
   font-size: 0.8rem;
 }
 
-/* Detalle de una actividad */
 .enlace-volver {
   display: inline-block;
   margin-bottom: var(--espacio-3);
@@ -748,9 +692,7 @@ input[type='file']::file-selector-button:hover {
   min-height: 300px;
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 640px) {
-  /* Barra en dos líneas: título y usuario arriba, enlaces debajo */
   .barra {
     flex-wrap: wrap;
     gap: var(--espacio-2) var(--espacio-3);

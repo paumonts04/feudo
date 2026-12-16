@@ -1,4 +1,3 @@
-// Página de actividades: subir un GPX y lista de rutas guardadas con miniaturas.
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SubirGpx } from '../components/SubirGpx'
@@ -7,17 +6,14 @@ import { listarRutas } from '../services/rutaManager'
 
 export function Actividades() {
   const navigate = useNavigate()
-  // Aviso que deja el detalle al volver tras borrar (por ejemplo, si falló el archivo).
   const avisoDetalle = useLocation().state?.aviso
   const [subiendo, setSubiendo] = useState(false)
 
-  // Lista de rutas guardadas (sin puntos, con vista_previa).
   const [rutas, setRutas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    // Evita actualizar el estado si la página se desmonta antes de la respuesta.
     let ignorar = false
 
     listarRutas().then(({ data, error }) => {
@@ -32,7 +28,6 @@ export function Actividades() {
     }
   }, [])
 
-  // Al guardar, se abre directamente el detalle de la ruta nueva.
   function alGuardar(ruta) {
     navigate(`/actividades/${ruta.id}`)
   }
